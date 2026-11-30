@@ -25,7 +25,7 @@ resource "azurerm_network_security_perimeter_association" "this" {
   count = var.ampls_enabled ? 1 : 0
 
   name                                  = var.workspace_name
-  access_mode                           = "Enforced"
+  access_mode                           = "Learning"
   network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
   resource_id                           = module.workspace.workspace_id
 }

@@ -13,9 +13,11 @@ resource "azurerm_log_analytics_workspace" "this" {
   resource_group_name                = var.resource_group_name
   sku                                = var.sku
   retention_in_days                  = var.retention_in_days
-  internet_ingestion_enabled         = !var.ampls_enabled
-  internet_query_enabled             = !var.ampls_enabled
-  local_authentication_disabled      = true
+  # internet_ingestion_enabled         = !var.ampls_enabled
+  # internet_query_enabled             = !var.ampls_enabled
+  internet_ingestion_enabled         = true
+  internet_query_enabled             = true
+  # local_authentication_disabled      = true
   allow_resource_only_permissions    = false
   reservation_capacity_in_gb_per_day = var.acr_reservation
   identity {
