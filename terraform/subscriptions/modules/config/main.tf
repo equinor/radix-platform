@@ -47,7 +47,11 @@ variable "private_dns_zones" {
 
 locals {
   config        = yamldecode(file(var.configfile))
-  ampls_enabled = lookup(local.config, "ampls_enabled", false)
+  ampls_config  = lookup(local.config, "ampls", {})
+  ampls_enabled = lookup(local.ampls_config, "ampls_enabled", false)
+  # Cluster VNets are linked to the Azure Monitor zones only when explicitly enabled per environment,
+  # so AMPLS can be provisioned without redirecting agent traffic to the private endpoint yet.
+  ampls_cluster_dns_links_enabled = local.ampls_enabled && lookup(local.ampls_config, "ampls_cluster_dns_links_enabled", false)
   ampls_private_dns_zones = {
     "privatelink.monitor.azure.com"             = { resolution_policy = "NxDomainRedirect" }
     "privatelink.oms.opinsights.azure.com"      = { resolution_policy = "NxDomainRedirect" }
@@ -105,9 +109,18 @@ output "grafana_ar_reader_display_name" {
 }
 
 output "private_dns_zones" {
+  description = "All private DNS zones to create in the hub VNet, including the Azure Monitor zones when AMPLS is enabled."
   value = merge(
     var.private_dns_zones,
     local.ampls_enabled ? local.ampls_private_dns_zones : {}
+  )
+}
+
+output "cluster_private_dns_zones" {
+  description = "Private DNS zones to link to cluster VNets. The Azure Monitor zones are included only when ampls_cluster_dns_links_enabled is true."
+  value = merge(
+    var.private_dns_zones,
+    local.ampls_cluster_dns_links_enabled ? local.ampls_private_dns_zones : {}
   )
 }
 

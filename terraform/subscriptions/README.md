@@ -30,6 +30,19 @@ the internet, so the perimeter association is created only when
 `network_security_perimeter_profile_id`. Every workspace has a system-assigned
 managed identity, which Azure requires for authenticated intra-perimeter access.
 
+When `ampls.ampls_enabled` is true in `config.yaml` the Azure Monitor private
+DNS zones are created in the hub VNet (`module.config.private_dns_zones`), but
+cluster VNets are linked to them (`module.config.cluster_private_dns_zones`)
+only when `ampls.ampls_cluster_dns_links_enabled` is also true. Enable it per
+environment once the clusters are ready to send agent traffic through the AMPLS
+private endpoint:
+
+```yaml
+ampls:
+  ampls_enabled: true
+  ampls_cluster_dns_links_enabled: true
+```
+
 Production links external Log Analytics workspaces to its AMPLS using the
 `external-ampls-ids` secret in `radix-config-platform`. Set its value to a
 comma-separated list of full workspace resource IDs with unique workspace names.

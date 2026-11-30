@@ -66,7 +66,7 @@ module "aks" {
   hub_to_cluster_peering_name       = "hub-to-vnet-${each.key}"
   cluster_to_hub_peering_name       = "vnet-${each.key}-to-hub"
   monitor_interval                  = "5m"
-  private_dns_zones                 = module.config.private_dns_zones
+  private_dns_zones                 = module.config.cluster_private_dns_zones
   cluster_vnet_resourcegroup        = data.azurerm_virtual_network.hub.resource_group_name
   cluster_to_hub_resource_group     = lookup(module.config.cluster[each.key], "cluster_resource_group", module.config.cluster_resource_group)
   network_lock_name                 = "vnet-${each.key}-CanNotDelete-Lock"
