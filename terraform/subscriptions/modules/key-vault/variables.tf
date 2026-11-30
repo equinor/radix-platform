@@ -74,8 +74,15 @@ variable "config_key_vault_name" {
   type        = string
 }
 
+variable "network_security_perimeter_enabled" {
+  description = "Associate the vault with the network security perimeter. Must be a plan-time constant, since it drives the association count."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "network_security_perimeter_profile_id" {
-  description = "Shared perimeter profile ID. When null, the vault is not associated with a perimeter."
+  description = "Shared perimeter profile ID. Required when network_security_perimeter_enabled is true; may be unknown at plan time."
   type        = string
   default     = null
 }

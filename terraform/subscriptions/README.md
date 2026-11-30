@@ -17,7 +17,7 @@ the module that manages the resource, never in the environment root.
 | Resource | Module | Association |
 | --- | --- | --- |
 | Config Key Vault (`radix-config-<env>`) | `base-infrastructure` | always, named `network-perimeter-<env>` |
-| Main Key Vault (`radix-keyv-<env>`) | `key-vault` | when `network_security_perimeter_profile_id` is set |
+| Main Key Vault (`radix-keyv-<env>`) | `key-vault` | when `network_security_perimeter_enabled` is true |
 | Log Analytics workspaces | `log-analytics` | only when `ampls_enabled` is true |
 | Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount` | always |
 

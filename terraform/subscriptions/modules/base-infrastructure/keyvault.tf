@@ -39,5 +39,6 @@ module "keyvault" {
   config_key_vault_id      = azurerm_key_vault.config.id
   config_key_vault_name    = azurerm_key_vault.config.name
 
+  network_security_perimeter_enabled    = true
   network_security_perimeter_profile_id = module.network_security_perimeter.profile_id
 }
