@@ -19,6 +19,7 @@ the module that manages the resource, never in the environment root.
 | Config Key Vault (`radix-config-<env>`) | `base-infrastructure` | always, named `network-perimeter-<env>` |
 | Main Key Vault (`radix-keyv-<env>`) | `key-vault` | when `network_security_perimeter_enabled` is true |
 | Log Analytics workspaces | `log-analytics` | only when `ampls_enabled` is true |
+| Data collection endpoint | `data-collection-endpoint` | when `network_security_perimeter_enabled` is true |
 | Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount-with-security-perimeter` | always |
 
 ### Log Analytics
@@ -50,7 +51,7 @@ Insights data collection rule through a data collection endpoint (DCE) that is
 part of the AMPLS; ingestion to the workspaces needs no DCE because they are
 AMPLS scoped resources themselves. `data-collection-endpoint` creates one DCE
 per environment (`module.config.data_collection_endpoint_name`), adds it
-to the AMPLS and associates it with the perimeter in `Learning` mode. The
+to the AMPLS and associates it with the perimeter in `Enforced` mode. The
 environment's base-infrastructure creates it only when `ampls_enabled` is true,
 and pre-clusters looks it up and passes it to the `aks` module, which sets it on
 the `MSCI-*` data collection rule and creates the `configurationAccessEndpoint`

@@ -1,21 +1,10 @@
-variable "gitrunner_federated_credential_name" {
-  description = "Name of the GitHub federated credential."
-  type        = string
-}
-
-variable "gitrunner_locker_name" {
-  description = "Name of the GitHub runner locker identity."
-  type        = string
-}
-
-variable "gitrunner_locker_resource_group_name" {
-  description = "Resource group containing the GitHub runner locker identity."
-  type        = string
-}
-
-variable "keyvault_lock_creator_role_name" {
-  description = "Name of the Key Vault lock creator role."
-  type        = string
+variable "gitrunner" {
+  description = "GitHub runner locker identity owned by this environment, and the federated credential that lets the radix-platform GitHub workflow assume it."
+  type = object({
+    locker_name                = string
+    locker_resource_group_name = string
+    federated_credential_name  = string
+  })
 }
 
 variable "location" {
@@ -39,24 +28,17 @@ variable "managed_resource_group_names" {
   default     = []
 }
 
-variable "keyvault_config_name" {
-  description = "Name of the config Key Vault."
-  type        = string
-}
-
-variable "keyvault_config_resource_group_name" {
-  description = "Resource group containing the config Key Vault."
-  type        = string
-}
-
-variable "keyvault_name" {
-  description = "Name of the main Key Vault."
-  type        = string
-}
-
-variable "keyvault_resource_group_name" {
-  description = "Resource group containing the main Key Vault."
-  type        = string
+variable "keyvault" {
+  description = "Key Vaults owned by this environment: the main vault, the config vault, and the custom lock creator role granted to the GitHub runner locker."
+  type = object({
+    name                       = string
+    resource_group_name        = string
+    config_name                = string
+    config_resource_group_name = string
+    subscription_contributor   = string
+    secrets_user_id            = optional(string, "")
+    lock_creator_role_name     = string
+  })
 }
 
 variable "subscription_id" {
@@ -73,17 +55,6 @@ variable "enable_resource_locks" {
   description = "Grant Key Vault lock creation and cluster resource group lock management."
   type        = bool
   default     = false
-}
-
-variable "keyvault_subscription_contributor" {
-  description = "Contributor group name for Key Vault access."
-  type        = string
-}
-
-variable "keyvault_secrets_user_id" {
-  description = "Principal ID granted Key Vault Secrets User access."
-  type        = string
-  default     = ""
 }
 
 variable "clusters_resource_group_id" {
@@ -161,23 +132,14 @@ variable "easyauth" {
   }
 }
 
-variable "network_security_perimeter_name" {
-  description = "Name of the network security perimeter."
-  type        = string
-  default     = null
-}
-
-variable "network_security_perimeter_resource_group_name" {
-  description = "Resource group containing the network security perimeter."
-  type        = string
-  default     = null
-}
-
-variable "network_security_perimeter_associations" {
-  description = "Resources associated with this zone's network security perimeter. All associations are Enforced."
-  type = map(object({
-    name        = string
-    resource_id = string
-  }))
-  default = {}
+variable "network_security_perimeter" {
+  description = "Network security perimeter owned by this environment. Associations are resources attached to the perimeter profile; all associations are Enforced."
+  type = object({
+    name                = string
+    resource_group_name = string
+    associations = optional(map(object({
+      name        = string
+      resource_id = string
+    })), {})
+  })
 }

@@ -28,13 +28,11 @@ resource "azurerm_monitor_private_link_scoped_service" "this" {
   linked_resource_id  = azurerm_monitor_data_collection_endpoint.this.id
 }
 
-# Learning mode keeps the agent control channel reachable while the perimeter is being rolled out,
-# matching the Log Analytics workspace association.
 resource "azurerm_network_security_perimeter_association" "this" {
   count = var.network_security_perimeter_enabled ? 1 : 0
 
   name                                  = var.name
-  access_mode                           = "Learning"
+  access_mode                           = "Enforced"
   network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
   resource_id                           = azurerm_monitor_data_collection_endpoint.this.id
 }

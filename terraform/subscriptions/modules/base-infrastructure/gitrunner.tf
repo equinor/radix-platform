@@ -1,7 +1,7 @@
 module "keyvault_lock_creator_role" {
   source = "../roles"
 
-  name        = var.keyvault_lock_creator_role_name
+  name        = var.keyvault.lock_creator_role_name
   scope       = var.subscription_id
   description = var.enable_resource_locks ? "Can read the main Key Vault and create or read locks, but cannot delete locks." : "Can read and update the main Key Vault configuration."
   actions = concat(
@@ -14,9 +14,9 @@ module "keyvault_lock_creator_role" {
 module "radix_id_gitrunner_locker" {
   source = "../userassignedidentity"
 
-  name                = var.gitrunner_locker_name
+  name                = var.gitrunner.locker_name
   location            = var.location
-  resource_group_name = var.gitrunner_locker_resource_group_name
+  resource_group_name = var.gitrunner.locker_resource_group_name
   roleassignments = merge({
     storage_blob_data_reader = {
       role     = "Storage Blob Data Reader"
@@ -38,7 +38,7 @@ module "radix_id_gitrunner_locker" {
   } : {})
   federated_credentials = {
     github_radix-platform = {
-      name    = var.gitrunner_federated_credential_name
+      name    = var.gitrunner.federated_credential_name
       issuer  = "https://token.actions.githubusercontent.com"
       subject = "repo:equinor/radix-platform:ref:refs/heads/master"
     }
