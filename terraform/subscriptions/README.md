@@ -19,7 +19,7 @@ the module that manages the resource, never in the environment root.
 | Config Key Vault (`radix-config-<env>`) | `base-infrastructure` | always, named `network-perimeter-<env>` |
 | Main Key Vault (`radix-keyv-<env>`) | `key-vault` | when `network_security_perimeter_enabled` is true |
 | Log Analytics workspaces | `log-analytics` | only when `ampls_enabled` is true |
-| Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount` | always |
+| Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount-with-security-perimeter` | always |
 
 ### Log Analytics
 
@@ -68,17 +68,18 @@ ID from the secret removes that link on the next apply, not the workspace.
 
 ### Storage accounts
 
-`storageaccount` wraps `storageaccount-only`, which manages the account,
-network rules, diagnostics, backup, private endpoint, DNS record and lifecycle
-policy. The wrapper adds the perimeter association and sets the account's
-public network access to `SecuredByPerimeter` through `azapi_update_resource`,
-because AzureRM < 5.5 only supports `Enabled`/`Disabled`; `storageaccount-only`
-therefore ignores changes to `public_network_access_enabled`.
+`storageaccount-with-security-perimeter` wraps `storageaccount`, which manages
+the account, network rules, diagnostics, backup, private endpoint, DNS record
+and lifecycle policy. The wrapper adds the perimeter association and sets the
+account's public network access to `SecuredByPerimeter` through
+`azapi_update_resource`, because AzureRM < 5.5 only supports
+`Enabled`/`Disabled`; `storageaccount` therefore ignores changes to
+`public_network_access_enabled`.
 Every account has a system-assigned managed identity, which Azure requires for
 authenticated intra-perimeter access between associated resources.
 
-`storageaccount` requires AzureRM `>= 4.60.0, < 5.0.0` and `azapi >= 2.7.0`;
-`storageaccount-only` requires AzureRM `>= 3.110.0, < 5.0.0`.
+`storageaccount-with-security-perimeter` requires AzureRM `>= 4.60.0, < 5.0.0`
+and `azapi >= 2.7.0`; `storageaccount` requires AzureRM `>= 3.110.0, < 5.0.0`.
 
 ### Key Vaults
 
@@ -88,7 +89,7 @@ is set; the base module always sets it.
 
 ### Extmon
 
-Extmon has no perimeter. It calls `log-analytics-ampls`, `storageaccount-only`
+Extmon has no perimeter. It calls `log-analytics-ampls`, `storageaccount`
 and `key-vault` (without a profile ID) directly and gets no associations.
 
 ### Shared state accounts
@@ -106,8 +107,9 @@ the old one is deleted. The AzureRM provider records the association as
 created even when Azure later fails it, which shows up as the same association
 being planned for creation on every run.
 
-Resources that previously lived directly in `log-analytics` and `storageaccount`
-now live in the nested `log-analytics-ampls` and `storageaccount-only` modules.
+Resources that previously lived directly in `log-analytics` and the perimeter
+storage module now live in the nested `log-analytics-ampls` and `storageaccount`
+modules.
 States that have not yet migrated those resource addresses need a state migration
 before applying; otherwise Terraform may plan to destroy and recreate resources.
 Review the plan before applying.

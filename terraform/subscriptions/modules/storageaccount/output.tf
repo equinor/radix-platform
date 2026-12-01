@@ -1,4 +1,5 @@
 output "data" {
   description = "storageaccount"
-  value       = module.account.data
+  value       = azurerm_storage_account.storageaccount
 }
+

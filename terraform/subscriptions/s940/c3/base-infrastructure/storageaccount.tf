@@ -4,7 +4,7 @@ data "azurerm_storage_account" "terraform_state" {
 }
 
 module "storageaccount" {
-  source                                = "../../../modules/storageaccount"
+  source                                = "../../../modules/storageaccount-with-security-perimeter"
   for_each                              = var.storageaccounts
   name                                  = "radix${each.key}${module.config.environment}"
   tier                                  = each.value.account_tier
