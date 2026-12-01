@@ -30,18 +30,31 @@ the internet, so the perimeter association is created only when
 `network_security_perimeter_profile_id`. Every workspace has a system-assigned
 managed identity, which Azure requires for authenticated intra-perimeter access.
 
-When `ampls.ampls_enabled` is true in `config.yaml` the Azure Monitor private
-DNS zones are created in the hub VNet (`module.config.private_dns_zones`), but
-cluster VNets are linked to them (`module.config.cluster_private_dns_zones`)
-only when `ampls.ampls_cluster_dns_links_enabled` is also true. Enable it per
-environment once the clusters are ready to send agent traffic through the AMPLS
-private endpoint:
+AMPLS is switched on per environment in `config.yaml`:
 
 ```yaml
 ampls:
   ampls_enabled: true
-  ampls_cluster_dns_links_enabled: true
 ```
+
+When true, base-infrastructure creates the AMPLS, its private endpoint, the
+Azure Monitor private DNS zones and the data collection endpoint, and disables
+public ingestion and query on the workspaces. Pre-clusters links every cluster
+VNet to the same zones (`module.config.private_dns_zones`), so agent traffic is
+redirected to the private endpoint as soon as the clusters are applied.
+
+### Data collection endpoint
+
+With AMPLS, the Azure Monitor agent on each cluster must fetch its Container
+Insights data collection rule through a data collection endpoint (DCE) that is
+part of the AMPLS; ingestion to the workspaces needs no DCE because they are
+AMPLS scoped resources themselves. `data-collection-endpoint` creates one DCE
+per environment (`module.config.data_collection_endpoint_name`), adds it
+to the AMPLS and associates it with the perimeter in `Learning` mode. The
+environment's base-infrastructure creates it only when `ampls_enabled` is true,
+and pre-clusters looks it up and passes it to the `aks` module, which sets it on
+the `MSCI-*` data collection rule and creates the `configurationAccessEndpoint`
+association on the cluster. Apply base-infrastructure before pre-clusters.
 
 Production links external Log Analytics workspaces to its AMPLS using the
 `external-ampls-ids` secret in `radix-config-platform`. Set its value to a

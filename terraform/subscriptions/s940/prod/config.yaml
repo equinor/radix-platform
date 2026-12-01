@@ -1,7 +1,6 @@
 environment: "platform"
 ampls:
   ampls_enabled: true
-  ampls_cluster_dns_links_enabled: false
 
 new_environment: "c1"
 cluster_resource_group: "clusters-c1" # overrides default clusters-${environment}

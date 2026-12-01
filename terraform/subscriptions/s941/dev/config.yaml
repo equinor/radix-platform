@@ -1,7 +1,6 @@
 environment: "dev"
 ampls:
   ampls_enabled: true
-  ampls_cluster_dns_links_enabled: false
 flux_folder: "development"
 cluster_type: "development"
 dnsZone:

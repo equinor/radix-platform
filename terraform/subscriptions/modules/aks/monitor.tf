@@ -34,10 +34,11 @@ resource "azurerm_monitor_diagnostic_setting" "scalediagnostic" {
 }
 
 resource "azurerm_monitor_data_collection_rule" "this" {
-  name                = var.monitor_data_collection_rule_name
-  resource_group_name = var.resource_group
-  location            = var.location
-  kind                = "Linux"
+  name                        = var.monitor_data_collection_rule_name
+  resource_group_name         = var.resource_group
+  location                    = var.location
+  data_collection_endpoint_id = var.data_collection_endpoint_enabled ? var.data_collection_endpoint_id : null
+  kind                        = "Linux"
   tags = {
     IaC = "terraform"
   }
@@ -110,4 +111,14 @@ resource "azurerm_monitor_data_collection_rule_association" "this" {
   name                    = azurerm_kubernetes_cluster.this.name
   target_resource_id      = azurerm_kubernetes_cluster.this.id
   data_collection_rule_id = azurerm_monitor_data_collection_rule.this.id
+}
+
+# Tells the Azure Monitor agent which endpoint to fetch its data collection rules from.
+# Azure requires the name configurationAccessEndpoint, and a cluster can only have one.
+resource "azurerm_monitor_data_collection_rule_association" "configuration_access_endpoint" {
+  count = var.data_collection_endpoint_enabled ? 1 : 0
+
+  name                        = "configurationAccessEndpoint"
+  target_resource_id          = azurerm_kubernetes_cluster.this.id
+  data_collection_endpoint_id = var.data_collection_endpoint_id
 }

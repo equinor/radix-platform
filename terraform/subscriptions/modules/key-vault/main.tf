@@ -60,7 +60,7 @@ resource "azurerm_key_vault" "this" {
 }
 
 resource "azurerm_network_security_perimeter_association" "this" {
-  count = var.network_security_perimeter_enabled ? 1 : 0
+  count = var.network_security_perimeter_profile_id == null ? 0 : 1
 
   name                                  = azurerm_key_vault.this.name
   access_mode                           = "Enforced"
