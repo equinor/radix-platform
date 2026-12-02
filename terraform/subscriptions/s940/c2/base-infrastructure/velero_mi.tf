@@ -6,7 +6,7 @@ module "radix_id_velero_mi" {
   roleassignments = {
     sac_user = {
       role     = "Storage Blob Data Contributor"
-      scope_id = module.storageaccount.velero.data.id
+      scope_id = module.storageaccount.velero.id
     }
   }
 }

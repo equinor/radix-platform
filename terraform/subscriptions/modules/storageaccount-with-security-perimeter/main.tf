@@ -40,16 +40,16 @@ module "account" {
 }
 
 resource "azurerm_network_security_perimeter_association" "this" {
-  name                                  = module.account.data.name
+  name                                  = module.account.name
   access_mode                           = "Enforced"
   network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
-  resource_id                           = module.account.data.id
+  resource_id                           = module.account.id
 }
 
 # azurerm < 5.5 only supports Enabled/Disabled; "Secured by perimeter" must be set via the ARM API.
 resource "azapi_update_resource" "secured_by_perimeter" {
   type        = "Microsoft.Storage/storageAccounts@2023-05-01"
-  resource_id = module.account.data.id
+  resource_id = module.account.id
 
   body = {
     properties = {

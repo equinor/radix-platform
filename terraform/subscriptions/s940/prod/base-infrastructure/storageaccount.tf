@@ -33,7 +33,7 @@ module "storageaccount" {
 }
 
 output "velero_storage_account" {
-  value = module.storageaccount.velero.data.name
+  value = module.storageaccount.velero.name
 }
 
 module "radix_id_prometheus_backup_mi" {
@@ -44,7 +44,7 @@ module "radix_id_prometheus_backup_mi" {
   roleassignments = {
     storage_blob_data_contributor = {
       role     = "Storage Blob Data Contributor"
-      scope_id = module.storageaccount.velero.data.id
+      scope_id = module.storageaccount.velero.id
     }
   }
 }

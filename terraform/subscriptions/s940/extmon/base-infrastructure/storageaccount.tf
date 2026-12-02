@@ -31,6 +31,6 @@ module "storageaccount" {
 }
 
 output "velero_storage_account" {
-  value = module.storageaccount.velero.data.name
+  value = module.storageaccount.velero.name
 }
 
