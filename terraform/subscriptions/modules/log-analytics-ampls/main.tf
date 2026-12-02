@@ -17,7 +17,7 @@ resource "azurerm_log_analytics_workspace" "this" {
   # internet_query_enabled             = !var.ampls_enabled
   internet_ingestion_enabled = true
   internet_query_enabled     = true
-  # local_authentication_disabled      = true
+  local_authentication_disabled = true  # Disables shared key/API key access, forcing Azure AD authentication
   allow_resource_only_permissions    = false
   reservation_capacity_in_gb_per_day = var.acr_reservation
   identity {
