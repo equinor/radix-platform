@@ -14,7 +14,7 @@ module "loganalytics_containers" {
   source                                = "../../../modules/log-analytics"
   workspace_name                        = "radix-container-logs-c2-prod" #TODO
   resource_group_name                   = module.resourcegroup_common.data.name
-  location                              = module.config.location
+  location                              = module.resourcegroup_common.data.location
   retention_in_days                     = 30
   ampls_enabled                         = module.config.ampls_enabled
   ampls_scope_name                      = module.base.ampls_name
