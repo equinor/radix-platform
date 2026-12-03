@@ -2,9 +2,53 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">= 3.110.0, < 5.0.0"
+      version = ">= 4.60.0, < 5.0.0"
+    }
+    azapi = {
+      source  = "Azure/azapi"
+      version = ">= 2.7.0"
     }
   }
+}
+
+moved {
+  from = module.account.azurerm_storage_account.storageaccount
+  to   = azurerm_storage_account.storageaccount
+}
+
+moved {
+  from = module.account.azurerm_storage_account_network_rules.this
+  to   = azurerm_storage_account_network_rules.this
+}
+
+moved {
+  from = module.account.azurerm_monitor_diagnostic_setting.blob
+  to   = azurerm_monitor_diagnostic_setting.blob
+}
+
+moved {
+  from = module.account.azurerm_role_assignment.roleassignment
+  to   = azurerm_role_assignment.roleassignment
+}
+
+moved {
+  from = module.account.azurerm_data_protection_backup_instance_blob_storage.backupinstanceblobstorage
+  to   = azurerm_data_protection_backup_instance_blob_storage.backupinstanceblobstorage
+}
+
+moved {
+  from = module.account.azurerm_private_endpoint.this
+  to   = azurerm_private_endpoint.this
+}
+
+moved {
+  from = module.account.azurerm_private_dns_a_record.this
+  to   = azurerm_private_dns_a_record.this
+}
+
+moved {
+  from = module.account.azurerm_storage_management_policy.this
+  to   = azurerm_storage_management_policy.this
 }
 
 ########################################################################################
@@ -71,6 +115,27 @@ resource "azurerm_storage_account_network_rules" "this" {
   storage_account_id = azurerm_storage_account.storageaccount.id
   default_action     = "Deny"
   ip_rules           = []
+}
+
+resource "azurerm_network_security_perimeter_association" "this" {
+  name                                  = azurerm_storage_account.storageaccount.name
+  access_mode                           = "Enforced"
+  network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
+  resource_id                           = azurerm_storage_account.storageaccount.id
+}
+
+# AzureRM < 5.5 only supports Enabled/Disabled; "Secured by perimeter" must be set via the ARM API.
+resource "azapi_update_resource" "secured_by_perimeter" {
+  type        = "Microsoft.Storage/storageAccounts@2023-05-01"
+  resource_id = azurerm_storage_account.storageaccount.id
+
+  body = {
+    properties = {
+      publicNetworkAccess = "SecuredByPerimeter"
+    }
+  }
+
+  depends_on = [azurerm_network_security_perimeter_association.this]
 }
 
 ######################################################################################

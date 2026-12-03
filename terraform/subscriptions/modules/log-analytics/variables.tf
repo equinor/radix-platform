@@ -1,7 +1,12 @@
 variable "network_security_perimeter_profile_id" {
-  description = "Shared perimeter profile ID for this workspace."
+  description = "Shared perimeter profile ID. Required when AMPLS is enabled."
   type        = string
-  nullable    = false
+  default     = null
+
+  validation {
+    condition     = !var.ampls_enabled || try(trimspace(var.network_security_perimeter_profile_id) != "", false)
+    error_message = "network_security_perimeter_profile_id must be provided when ampls_enabled is true."
+  }
 }
 
 variable "workspace_name" {

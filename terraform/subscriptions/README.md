@@ -8,11 +8,12 @@
 
 ## Network security perimeter
 
-Each environment (except extmon) owns one network security perimeter,
+Each environment owns one network security perimeter,
 `network-perimeter-<environment>`, with a shared `defaultProfile`. Every
-association is `Enforced`; `Learning` and `Audit` are not supported. Association
-names equal the name of the associated resource. Associations are declared in
-the module that manages the resource, never in the environment root.
+association is `Enforced`, except Log Analytics associations, which use
+`Learning`. Association names equal the name of the associated resource.
+Associations are declared in the module that manages the resource, never in
+the environment root.
 
 | Resource | Module | Association |
 | --- | --- | --- |
@@ -20,14 +21,14 @@ the module that manages the resource, never in the environment root.
 | Main Key Vault (`radix-keyv-<env>`) | `key-vault` | when `network_security_perimeter_enabled` is true |
 | Log Analytics workspaces | `log-analytics` | only when `ampls_enabled` is true |
 | Data collection endpoint | `data-collection-endpoint` | when `network_security_perimeter_enabled` is true |
-| Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount-with-security-perimeter` | always |
+| Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount` | always |
 
 ### Log Analytics
 
-`log-analytics` wraps `log-analytics-ampls`, which manages the workspace and
-the AMPLS scoped service. Without AMPLS the workspace must stay reachable over
+`log-analytics` manages the workspace, AMPLS scoped service and perimeter
+association directly. Without AMPLS the workspace must stay reachable over
 the internet, so the perimeter association is created only when
-`ampls_enabled` is true. The module requires
+`ampls_enabled` is true. When AMPLS is enabled, the module requires
 `network_security_perimeter_profile_id`. Every workspace has a system-assigned
 managed identity, which Azure requires for authenticated intra-perimeter access.
 
@@ -39,10 +40,10 @@ ampls:
 ```
 
 When true, base-infrastructure creates the AMPLS, its private endpoint, the
-Azure Monitor private DNS zones and the data collection endpoint, and disables
-public ingestion and query on the workspaces. Pre-clusters links every cluster
-VNet to the same zones (`module.config.private_dns_zones`), so agent traffic is
-redirected to the private endpoint as soon as the clusters are applied.
+Azure Monitor private DNS zones and the data collection endpoint. Public
+ingestion and query remain enabled on the workspaces. Pre-clusters links every
+cluster VNet to the same zones (`module.config.private_dns_zones`), so agent
+traffic is redirected to the private endpoint as soon as the clusters are applied.
 
 ### Data collection endpoint
 
@@ -69,18 +70,16 @@ ID from the secret removes that link on the next apply, not the workspace.
 
 ### Storage accounts
 
-`storageaccount-with-security-perimeter` wraps `storageaccount`, which manages
-the account, network rules, diagnostics, backup, private endpoint, DNS record
-and lifecycle policy. The wrapper adds the perimeter association and sets the
-account's public network access to `SecuredByPerimeter` through
+`storageaccount` manages the account, network rules, diagnostics, backup,
+private endpoint, DNS record, lifecycle policy and perimeter association
+directly. It sets the account's public network access to `SecuredByPerimeter` through
 `azapi_update_resource`, because AzureRM < 5.5 only supports
 `Enabled`/`Disabled`; `storageaccount` therefore ignores changes to
 `public_network_access_enabled`.
 Every account has a system-assigned managed identity, which Azure requires for
 authenticated intra-perimeter access between associated resources.
 
-`storageaccount-with-security-perimeter` requires AzureRM `>= 4.60.0, < 5.0.0`
-and `azapi >= 2.7.0`; `storageaccount` requires AzureRM `>= 3.110.0, < 5.0.0`.
+`storageaccount` requires AzureRM `>= 4.60.0, < 5.0.0` and `azapi >= 2.7.0`.
 
 ### Key Vaults
 
@@ -90,8 +89,8 @@ is set; the base module always sets it.
 
 ### Extmon
 
-Extmon has no perimeter. It calls `log-analytics-ampls`, `storageaccount`
-and `key-vault` (without a profile ID) directly and gets no associations.
+Extmon creates a perimeter for its storage accounts. Its Log Analytics
+workspaces and Key Vault remain outside the perimeter.
 
 ### Shared state accounts
 
@@ -108,9 +107,13 @@ the old one is deleted. The AzureRM provider records the association as
 created even when Azure later fails it, which shows up as the same association
 being planned for creation on every run.
 
-Resources that previously lived directly in `log-analytics` and the perimeter
-storage module now live in the nested `log-analytics-ampls` and `storageaccount`
-modules.
-States that have not yet migrated those resource addresses need a state migration
-before applying; otherwise Terraform may plan to destroy and recreate resources.
-Review the plan before applying.
+The `log-analytics` module includes moved blocks for workspaces and scoped
+services previously managed by its nested `workspace` module. Extmon's workspace
+addresses remain unchanged. Review each environment's plan before applying to
+confirm that existing resources are moved rather than recreated.
+
+The `storageaccount` module includes moved blocks for resources previously
+managed by the nested `account` module. Extmon's existing storage resource
+addresses remain unchanged, but its perimeter and associations are new.
+Review plans before applying, including Extmon's transition to
+`SecuredByPerimeter`.

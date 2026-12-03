@@ -1,3 +1,9 @@
+variable "network_security_perimeter_profile_id" {
+  description = "Shared perimeter profile ID for this storage account."
+  type        = string
+  nullable    = false
+}
+
 variable "name" {
   description = "Specifies the name of the storage account. Only lowercase Alphanumeric characters allowed"
   type        = string
