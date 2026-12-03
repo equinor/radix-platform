@@ -7,16 +7,6 @@ terraform {
   }
 }
 
-moved {
-  from = module.workspace.azurerm_log_analytics_workspace.this
-  to   = azurerm_log_analytics_workspace.this
-}
-
-moved {
-  from = module.workspace.azurerm_monitor_private_link_scoped_service.this
-  to   = azurerm_monitor_private_link_scoped_service.this
-}
-
 resource "azurerm_log_analytics_workspace" "this" {
   name                               = var.workspace_name
   location                           = var.location

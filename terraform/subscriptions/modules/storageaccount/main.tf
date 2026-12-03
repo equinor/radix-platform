@@ -11,46 +11,6 @@ terraform {
   }
 }
 
-moved {
-  from = module.account.azurerm_storage_account.storageaccount
-  to   = azurerm_storage_account.storageaccount
-}
-
-moved {
-  from = module.account.azurerm_storage_account_network_rules.this
-  to   = azurerm_storage_account_network_rules.this
-}
-
-moved {
-  from = module.account.azurerm_monitor_diagnostic_setting.blob
-  to   = azurerm_monitor_diagnostic_setting.blob
-}
-
-moved {
-  from = module.account.azurerm_role_assignment.roleassignment
-  to   = azurerm_role_assignment.roleassignment
-}
-
-moved {
-  from = module.account.azurerm_data_protection_backup_instance_blob_storage.backupinstanceblobstorage
-  to   = azurerm_data_protection_backup_instance_blob_storage.backupinstanceblobstorage
-}
-
-moved {
-  from = module.account.azurerm_private_endpoint.this
-  to   = azurerm_private_endpoint.this
-}
-
-moved {
-  from = module.account.azurerm_private_dns_a_record.this
-  to   = azurerm_private_dns_a_record.this
-}
-
-moved {
-  from = module.account.azurerm_storage_management_policy.this
-  to   = azurerm_storage_management_policy.this
-}
-
 ########################################################################################
 #### Storage Account
 ####
