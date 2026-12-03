@@ -1,21 +1,10 @@
-variable "gitrunner_federated_credential_name" {
-  description = "Name of the GitHub federated credential."
-  type        = string
-}
-
-variable "gitrunner_locker_name" {
-  description = "Name of the GitHub runner locker identity."
-  type        = string
-}
-
-variable "gitrunner_locker_resource_group_name" {
-  description = "Resource group containing the GitHub runner locker identity."
-  type        = string
-}
-
-variable "keyvault_lock_creator_role_name" {
-  description = "Name of the Key Vault lock creator role."
-  type        = string
+variable "gitrunner" {
+  description = "GitHub runner locker identity owned by this environment, and the federated credential that lets the radix-platform GitHub workflow assume it."
+  type = object({
+    locker_name                = string
+    locker_resource_group_name = string
+    federated_credential_name  = string
+  })
 }
 
 variable "location" {
@@ -39,24 +28,17 @@ variable "managed_resource_group_names" {
   default     = []
 }
 
-variable "keyvault_config_name" {
-  description = "Name of the config Key Vault."
-  type        = string
-}
-
-variable "keyvault_config_resource_group_name" {
-  description = "Resource group containing the config Key Vault."
-  type        = string
-}
-
-variable "keyvault_name" {
-  description = "Name of the main Key Vault."
-  type        = string
-}
-
-variable "keyvault_resource_group_name" {
-  description = "Resource group containing the main Key Vault."
-  type        = string
+variable "keyvault" {
+  description = "Key Vaults owned by this environment: the main vault, the config vault, and the custom lock creator role granted to the GitHub runner locker."
+  type = object({
+    name                       = string
+    resource_group_name        = string
+    config_name                = string
+    config_resource_group_name = string
+    subscription_contributor   = string
+    secrets_user_id            = optional(string, "")
+    lock_creator_role_name     = string
+  })
 }
 
 variable "subscription_id" {
@@ -75,17 +57,6 @@ variable "enable_resource_locks" {
   default     = false
 }
 
-variable "keyvault_subscription_contributor" {
-  description = "Contributor group name for Key Vault access."
-  type        = string
-}
-
-variable "keyvault_secrets_user_id" {
-  description = "Principal ID granted Key Vault Secrets User access."
-  type        = string
-  default     = ""
-}
-
 variable "clusters_resource_group_id" {
   description = "Cluster resource group to lock. Required when resource locks are enabled."
   type        = string
@@ -97,31 +68,29 @@ variable "clusters_resource_group_id" {
   }
 }
 
-variable "ampls_name" {
-  description = "Name of the AMPLS instance."
-  type        = string
-  default     = ""
+variable "ampls" {
+  description = "Radix AMPLS settings. The shared AMPLS instance and its private endpoint are created only when ampls_enabled is true."
+  type = object({
+    ampls_enabled               = optional(bool, false)
+    ampls_name                  = optional(string)
+    ampls_resource_group        = optional(string)
+    ampls_private_endpoint_name = optional(string)
+  })
+  default = null
 
   validation {
-    condition     = !var.ampls_enabled || try(trimspace(var.ampls_name) != "", false)
-    error_message = "ampls_name must be provided when ampls_enabled is true."
+    condition     = !try(var.ampls.ampls_enabled, false) || try(trimspace(var.ampls.ampls_name) != "", false)
+    error_message = "ampls.ampls_name must be provided when ampls.ampls_enabled is true."
   }
-}
-
-variable "ampls_enabled" {
-  description = "Flag to enable or disable AMPLS."
-  type        = bool
-  default     = false
-}
-
-variable "ampls_private_endpoint_name" {
-  description = "Name of the AMPLS private endpoint."
-  type        = string
-  default     = null
 
   validation {
-    condition     = !var.ampls_enabled || try(trimspace(var.ampls_private_endpoint_name) != "", false)
-    error_message = "ampls_private_endpoint_name must be provided when AMPLS is enabled."
+    condition     = !try(var.ampls.ampls_enabled, false) || try(trimspace(var.ampls.ampls_resource_group) != "", false)
+    error_message = "ampls.ampls_resource_group must be provided when ampls.ampls_enabled is true."
+  }
+
+  validation {
+    condition     = !try(var.ampls.ampls_enabled, false) || try(trimspace(var.ampls.ampls_private_endpoint_name) != "", false)
+    error_message = "ampls.ampls_private_endpoint_name must be provided when ampls.ampls_enabled is true."
   }
 }
 
@@ -137,7 +106,7 @@ variable "virtual_network_subnet_id" {
   default     = null
 
   validation {
-    condition     = !var.ampls_enabled || try(trimspace(var.virtual_network_subnet_id) != "", false)
+    condition     = !try(var.ampls.ampls_enabled, false) || try(trimspace(var.virtual_network_subnet_id) != "", false)
     error_message = "virtual_network_subnet_id must be provided when AMPLS is enabled."
   }
 }
@@ -163,8 +132,14 @@ variable "easyauth" {
   }
 }
 
-variable "ampls_resource_group" {
-  description = "Resource group containing the AMPLS instance."
-  type        = string
-  default     = null
+variable "network_security_perimeter" {
+  description = "Network security perimeter owned by this environment. Associations are resources attached to the perimeter profile; all associations are Enforced."
+  type = object({
+    name                = string
+    resource_group_name = string
+    associations = optional(map(object({
+      name        = string
+      resource_id = string
+    })), {})
+  })
 }

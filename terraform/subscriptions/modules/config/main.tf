@@ -47,12 +47,13 @@ variable "private_dns_zones" {
 
 locals {
   config        = yamldecode(file(var.configfile))
-  ampls_enabled = lookup(local.config, "ampls_enabled", false)
+  ampls_config  = lookup(local.config, "ampls", {})
+  ampls_enabled = lookup(local.ampls_config, "ampls_enabled", false)
   ampls_private_dns_zones = {
-    "privatelink.monitor.azure.com"             = {}
-    "privatelink.oms.opinsights.azure.com"      = {}
-    "privatelink.ods.opinsights.azure.com"      = {}
-    "privatelink.agentsvc.azure-automation.net" = {}
+    "privatelink.monitor.azure.com"             = { resolution_policy = "NxDomainRedirect" }
+    "privatelink.oms.opinsights.azure.com"      = { resolution_policy = "NxDomainRedirect" }
+    "privatelink.ods.opinsights.azure.com"      = { resolution_policy = "NxDomainRedirect" }
+    "privatelink.agentsvc.azure-automation.net" = { resolution_policy = "NxDomainRedirect" }
   }
 }
 
@@ -105,6 +106,7 @@ output "grafana_ar_reader_display_name" {
 }
 
 output "private_dns_zones" {
+  description = "Private DNS zones to create in the hub VNet and link to cluster VNets, including the Azure Monitor zones when AMPLS is enabled."
   value = merge(
     var.private_dns_zones,
     local.ampls_enabled ? local.ampls_private_dns_zones : {}
@@ -114,6 +116,11 @@ output "private_dns_zones" {
 output "ampls_enabled" {
   description = "Whether Azure Monitor Private Link is enabled for this environment."
   value       = local.ampls_enabled
+}
+
+output "data_collection_endpoint_name" {
+  description = "Name of the data collection endpoint clusters use to fetch their data collection rules over AMPLS."
+  value       = "dce-radix-${local.config.environment}"
 }
 
 output "radix_log_api_mi_name" {

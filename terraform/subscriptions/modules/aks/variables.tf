@@ -235,6 +235,19 @@ variable "monitor_data_collection_rule_name" {
   type        = string
 }
 
+variable "data_collection_endpoint_enabled" {
+  description = "Route Container Insights configuration access and ingestion through a data collection endpoint (required with AMPLS). Must be a plan-time constant."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
+variable "data_collection_endpoint_id" {
+  description = "ID of the data collection endpoint. Required when data_collection_endpoint_enabled is true."
+  type        = string
+  default     = null
+}
+
 variable "monitor_interval" {
   description = "Container insights collection interval."
   type        = string

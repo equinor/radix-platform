@@ -1,4 +1,6 @@
 environment: "extmon"
+ampls:
+  ampls_enabled: false
 flux_folder: "monitoring"
 cluster_type: "production"
 dnsZone:

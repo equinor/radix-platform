@@ -1,3 +1,16 @@
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = ">= 4.60.0, < 5.0.0"
+    }
+    azapi = {
+      source  = "Azure/azapi"
+      version = ">= 2.7.0"
+    }
+  }
+}
+
 ########################################################################################
 #### Storage Account
 ####
@@ -13,6 +26,10 @@ resource "azurerm_storage_account" "storageaccount" {
   default_to_oauth_authentication = true
   shared_access_key_enabled       = false
   public_network_access_enabled   = var.public_network_access
+  identity {
+    type = "SystemAssigned"
+  }
+
   dynamic "blob_properties" {
     for_each = var.kind == "BlobStorage" || var.kind == "Storage" ? [1] : []
     content {
@@ -47,12 +64,38 @@ resource "azurerm_storage_account" "storageaccount" {
     environment = var.environment
     IaC         = "terraform"
   }
+
+  # publicNetworkAccess may be set to SecuredByPerimeter via azapi, which azurerm < 5.5 reads back as "enabled".
+  lifecycle {
+    ignore_changes = [public_network_access_enabled]
+  }
 }
 
 resource "azurerm_storage_account_network_rules" "this" {
   storage_account_id = azurerm_storage_account.storageaccount.id
   default_action     = "Deny"
   ip_rules           = []
+}
+
+resource "azurerm_network_security_perimeter_association" "this" {
+  name                                  = azurerm_storage_account.storageaccount.name
+  access_mode                           = "Enforced"
+  network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
+  resource_id                           = azurerm_storage_account.storageaccount.id
+}
+
+# AzureRM < 5.5 only supports Enabled/Disabled; "Secured by perimeter" must be set via the ARM API.
+resource "azapi_update_resource" "secured_by_perimeter" {
+  type        = "Microsoft.Storage/storageAccounts@2023-05-01"
+  resource_id = azurerm_storage_account.storageaccount.id
+
+  body = {
+    properties = {
+      publicNetworkAccess = "SecuredByPerimeter"
+    }
+  }
+
+  depends_on = [azurerm_network_security_perimeter_association.this]
 }
 
 ######################################################################################

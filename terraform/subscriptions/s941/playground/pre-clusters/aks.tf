@@ -18,6 +18,12 @@ data "azurerm_log_analytics_workspace" "containers" {
   resource_group_name = module.config.common_resource_group
 }
 
+data "azurerm_monitor_data_collection_endpoint" "this" {
+  count               = module.config.ampls_enabled ? 1 : 0
+  name                = module.config.data_collection_endpoint_name
+  resource_group_name = module.config.common_resource_group
+}
+
 data "azurerm_virtual_network" "hub" {
   name                = "vnet-hub"
   resource_group_name = module.config.vnet_resource_group
@@ -71,6 +77,8 @@ module "aks" {
   network_lock_name                 = "vnet-${each.key}-CanNotDelete-Lock"
   private_dns_zone_link_name        = "${each.key}-link"
   monitor_data_collection_rule_name = "MSCI-${module.config.location}-${each.key}"
+  data_collection_endpoint_enabled  = module.config.ampls_enabled
+  data_collection_endpoint_id       = one(data.azurerm_monitor_data_collection_endpoint.this[*].id)
   hostencryption                    = lookup(module.config.cluster[each.key], "hostencryption", false)
   cluster_lock                      = lookup(module.config.cluster[each.key], "cluster_lock", false)
 }

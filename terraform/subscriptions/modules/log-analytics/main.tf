@@ -1,14 +1,28 @@
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = ">= 4.60.0, < 5.0.0"
+    }
+  }
+}
+
 resource "azurerm_log_analytics_workspace" "this" {
   name                               = var.workspace_name
   location                           = var.location
   resource_group_name                = var.resource_group_name
   sku                                = var.sku
   retention_in_days                  = var.retention_in_days
-  internet_ingestion_enabled         = !var.ampls_enabled
-  internet_query_enabled             = !var.ampls_enabled
-  local_authentication_disabled      = true  # Disables shared key/API key access, forcing Azure AD authentication
-  allow_resource_only_permissions    = false # Disables resource-context access, requiring workspace-level RBAC to query logs. This is a security best practice to prevent unauthorized access to logs from resources with inherited permissions.
+  internet_ingestion_enabled         = true
+  internet_query_enabled             = true
+  local_authentication_disabled      = true
+  allow_resource_only_permissions    = false
   reservation_capacity_in_gb_per_day = var.acr_reservation
+
+  identity {
+    type = "SystemAssigned"
+  }
+
   tags = {
     IaC = "terraform"
   }
@@ -23,7 +37,18 @@ resource "azurerm_monitor_private_link_scoped_service" "this" {
   linked_resource_id  = azurerm_log_analytics_workspace.this.id
 }
 
+# Without AMPLS the workspace must stay reachable over the internet, which an Enforced perimeter would block.
+resource "azurerm_network_security_perimeter_association" "this" {
+  count = var.ampls_enabled ? 1 : 0
+
+  name                                  = var.workspace_name
+  access_mode                           = "Learning"
+  network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
+  resource_id                           = azurerm_log_analytics_workspace.this.id
+}
+
 output "workspace_id" {
-  value = azurerm_log_analytics_workspace.this.id
+  description = "Resource ID of the Log Analytics workspace."
+  value       = azurerm_log_analytics_workspace.this.id
 }
 
