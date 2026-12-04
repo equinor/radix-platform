@@ -1,5 +1,6 @@
 data "azurerm_client_config" "current" {}
 
+# The config keyvault resource
 resource "azurerm_key_vault" "config" {
   name                          = var.keyvault.config_name
   location                      = var.location
@@ -28,16 +29,18 @@ resource "azurerm_network_security_perimeter_association" "config_key_vault" {
   resource_id                           = azurerm_key_vault.config.id
 }
 
+# The main keyvault.
 module "keyvault" {
-  source                   = "../key-vault"
-  location                 = var.location
-  vault_name               = var.keyvault.name
-  resource_group_name      = var.keyvault.resource_group_name
-  vnet_resource_group      = var.vnet_resource_group
-  kv_secrets_user_id       = var.keyvault.secrets_user_id
-  subscription_contributor = var.keyvault.subscription_contributor
-  config_key_vault_id      = azurerm_key_vault.config.id
-  config_key_vault_name    = azurerm_key_vault.config.name
+  source                     = "../key-vault"
+  location                   = var.location
+  vault_name                 = var.keyvault.name
+  resource_group_name        = var.keyvault.resource_group_name
+  vnet_resource_group        = var.vnet_resource_group
+  kv_secrets_user_id         = var.keyvault.secrets_user_id
+  subscription_contributor   = var.keyvault.subscription_contributor
+  config_key_vault_id        = azurerm_key_vault.config.id
+  config_key_vault_name      = azurerm_key_vault.config.name
+  log_analytics_workspace_id = var.log_analytics_workspace_id
 
   network_security_perimeter_enabled    = true
   network_security_perimeter_profile_id = module.network_security_perimeter.profile_id

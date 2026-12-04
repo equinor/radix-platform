@@ -28,6 +28,7 @@ module "base" {
   enable_resource_locks              = true
   vnet_resource_group                = module.config.vnet_resource_group
   common_resource_group              = module.config.common_resource_group
+  log_analytics_workspace_id         = module.loganalytics.workspace_id
   location                           = module.config.location
   managed_resource_group_names       = ["common-${module.config.new_environment}"] # Added managed resource group "common-c1" for the new environment
   subscription_id                    = data.azurerm_subscription.current.id

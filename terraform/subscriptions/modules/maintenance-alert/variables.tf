@@ -21,6 +21,11 @@ variable "log_analytics_workspace_id" {
   type        = string
 }
 
+variable "diagnostics_log_analytics_workspace_id" {
+  description = "Log Analytics workspace for Logic App diagnostics."
+  type        = string
+}
+
 variable "key_vault_name" {
   description = "Name of the config Key Vault holding the 'slack-webhook' secret."
   type        = string
