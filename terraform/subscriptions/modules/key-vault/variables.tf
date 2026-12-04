@@ -74,6 +74,11 @@ variable "config_key_vault_name" {
   type        = string
 }
 
+variable "log_analytics_workspace_id" {
+  description = "Log Analytics workspace for Logic App diagnostics."
+  type        = string
+}
+
 variable "network_security_perimeter_enabled" {
   description = "Associate the vault with the network security perimeter. Must be a plan-time constant, since it drives the association count."
   type        = bool

@@ -96,19 +96,20 @@ module "aks" {
 }
 
 module "maintenance_alert" {
-  source                     = "../../../modules/maintenance-alert"
-  for_each                   = module.config.cluster
-  cluster_name               = each.key
-  enabled                    = lookup(module.config.cluster[each.key], "node_os_planned_updates_enabled", true)
-  resource_group_name        = lookup(module.config.cluster[each.key], "cluster_resource_group", module.config.cluster_resource_group)
-  location                   = module.config.location
-  log_analytics_workspace_id = data.azurerm_log_analytics_workspace.containers.id
-  key_vault_name             = "radix-config-${module.config.environment}"
-  key_vault_resource_group   = module.config.common_resource_group
-  email_address              = "radix@statoilsrm.onmicrosoft.com"
-  week_index                 = local.node_os_maintenance_week_index
-  day_of_week                = local.node_os_maintenance_day_of_week
-  days_before                = 7
+  source                                 = "../../../modules/maintenance-alert"
+  for_each                               = module.config.cluster
+  cluster_name                           = each.key
+  enabled                                = lookup(module.config.cluster[each.key], "node_os_planned_updates_enabled", true)
+  resource_group_name                    = lookup(module.config.cluster[each.key], "cluster_resource_group", module.config.cluster_resource_group)
+  location                               = module.config.location
+  log_analytics_workspace_id             = data.azurerm_log_analytics_workspace.containers.id
+  diagnostics_log_analytics_workspace_id = data.azurerm_log_analytics_workspace.defender.id
+  key_vault_name                         = "radix-config-${module.config.environment}"
+  key_vault_resource_group               = module.config.common_resource_group
+  email_address                          = "radix@statoilsrm.onmicrosoft.com"
+  week_index                             = local.node_os_maintenance_week_index
+  day_of_week                            = local.node_os_maintenance_day_of_week
+  days_before                            = 7
 }
 
 locals {

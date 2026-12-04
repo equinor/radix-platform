@@ -74,6 +74,21 @@ resource "azurerm_logic_app_workflow" "this" {
   }
 }
 
+resource "azurerm_monitor_diagnostic_setting" "logic_app" {
+  count                      = var.enabled ? 1 : 0
+  name                       = "Radix-diagnostics"
+  target_resource_id         = azurerm_logic_app_workflow.this[0].id
+  log_analytics_workspace_id = var.diagnostics_log_analytics_workspace_id
+
+  enabled_log {
+    category = "WorkflowRuntime"
+  }
+
+  enabled_metric {
+    category = "AllMetrics"
+  }
+}
+
 resource "azurerm_logic_app_trigger_http_request" "this" {
   count        = var.enabled ? 1 : 0
   name         = "When_a_HTTP_request_is_received"

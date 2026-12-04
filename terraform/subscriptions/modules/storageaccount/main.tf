@@ -75,6 +75,7 @@ resource "azurerm_storage_account_network_rules" "this" {
   storage_account_id = azurerm_storage_account.storageaccount.id
   default_action     = "Deny"
   ip_rules           = []
+  bypass             = ["AzureServices"]
 }
 
 resource "azurerm_network_security_perimeter_association" "this" {
