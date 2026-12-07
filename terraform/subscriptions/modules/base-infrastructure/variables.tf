@@ -12,6 +12,11 @@ variable "location" {
   type        = string
 }
 
+variable "log_analytics_workspace_id" {
+  description = "Log Analytics workspace for Logic App diagnostics."
+  type        = string
+}
+
 variable "common_resource_group" {
   description = "Common resource group name for shared resources."
   type        = string

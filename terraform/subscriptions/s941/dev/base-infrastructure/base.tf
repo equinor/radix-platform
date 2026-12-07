@@ -25,6 +25,7 @@ module "base" {
     federated_credential_name  = "radix-platform-env-${module.config.environment}"
   }
   common_resource_group              = module.config.common_resource_group
+  log_analytics_workspace_id         = module.loganalytics.workspace_id
   location                           = module.config.location
   subscription_id                    = data.azurerm_subscription.current.id
   terraform_state_storage_account_id = data.azurerm_storage_account.terraform_state.id

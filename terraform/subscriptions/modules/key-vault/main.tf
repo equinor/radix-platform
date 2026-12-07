@@ -161,6 +161,20 @@ resource "azurerm_logic_app_workflow" "this" {
   }
 }
 
+resource "azurerm_monitor_diagnostic_setting" "logic_app" {
+  name                       = "Radix-diagnostics"
+  target_resource_id         = azurerm_logic_app_workflow.this.id
+  log_analytics_workspace_id = var.log_analytics_workspace_id
+
+  enabled_log {
+    category = "WorkflowRuntime"
+  }
+
+  enabled_metric {
+    category = "AllMetrics"
+  }
+}
+
 resource "azurerm_logic_app_trigger_http_request" "this" {
   name         = "When_a_webhook_request_is_received"
   logic_app_id = azurerm_logic_app_workflow.this.id

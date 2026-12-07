@@ -18,14 +18,15 @@ resource "azurerm_key_vault" "config" {
 }
 
 module "keyvault" {
-  source                   = "../../../modules/key-vault"
-  location                 = module.config.location
-  vault_name               = "radix-keyv-${module.config.environment}"
-  resource_group_name      = module.config.common_resource_group
-  vnet_resource_group      = module.config.vnet_resource_group
-  subscription_contributor = module.config.subscription_contributor
-  config_key_vault_id      = azurerm_key_vault.config.id
-  config_key_vault_name    = azurerm_key_vault.config.name
+  source                     = "../../../modules/key-vault"
+  location                   = module.config.location
+  vault_name                 = "radix-keyv-${module.config.environment}"
+  resource_group_name        = module.config.common_resource_group
+  vnet_resource_group        = module.config.vnet_resource_group
+  subscription_contributor   = module.config.subscription_contributor
+  config_key_vault_id        = azurerm_key_vault.config.id
+  config_key_vault_name      = azurerm_key_vault.config.name
+  log_analytics_workspace_id = module.loganalytics.workspace_id
 }
 
 output "keyvault_name" {
