@@ -1,22 +1,23 @@
 # MS SQL Server
 module "mssql-database" {
-  source                        = "../../../modules/mssqldatabase"
-  env                           = module.config.environment
-  database_name                 = "sqldb-radix-cost-allocation"
-  server_name                   = "sql-radix-cost-allocation-${module.config.environment}"
-  managed_identity_admin_name   = "radix-id-cost-allocation-admin-${module.config.environment}"
-  audit_storageaccount_name     = module.config.log_storageaccount_name
-  admin_adgroup                 = data.azuread_group.sql_admin.display_name
-  azuread_authentication_only   = true
-  administrator_login           = "radix"
-  rg_name                       = module.resourcegroup_cost_allocation.data.name
-  vnet_resource_group           = module.config.vnet_resource_group
-  common_resource_group         = module.config.common_resource_group
-  location                      = module.config.location
-  public_network_access_enabled = true
-  sku_name                      = "S3"
-  zone_redundant                = false
-  subscription                  = module.config.subscription
+  source                                = "../../../modules/mssqldatabase"
+  env                                   = module.config.environment
+  database_name                         = "sqldb-radix-cost-allocation"
+  server_name                           = "sql-radix-cost-allocation-${module.config.environment}"
+  network_security_perimeter_profile_id = module.base.network_security_perimeter_profile_id
+  managed_identity_admin_name           = "radix-id-cost-allocation-admin-${module.config.environment}"
+  audit_storageaccount_name             = module.config.log_storageaccount_name
+  admin_adgroup                         = data.azuread_group.sql_admin.display_name
+  azuread_authentication_only           = true
+  administrator_login                   = "radix"
+  rg_name                               = module.resourcegroup_cost_allocation.data.name
+  vnet_resource_group                   = module.config.vnet_resource_group
+  common_resource_group                 = module.config.common_resource_group
+  location                              = module.config.location
+  public_network_access_enabled         = false
+  sku_name                              = "S3"
+  zone_redundant                        = false
+  subscription                          = module.config.subscription
   tags = {
     displayName = "SqlServer"
   }

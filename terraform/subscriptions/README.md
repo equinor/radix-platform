@@ -22,6 +22,7 @@ the environment root.
 | Log Analytics workspaces | `log-analytics` | only when `ampls_enabled` is true |
 | Data collection endpoint | `data-collection-endpoint` | when `network_security_perimeter_enabled` is true |
 | Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount` | always |
+| SQL servers for `sql-radix-cost-allocation-<env>` and `sql-radix-vulnerability-scan-<env>` | `mssqldatabase` | always; each server association covers its database |
 
 ### Log Analytics
 

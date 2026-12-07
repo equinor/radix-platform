@@ -60,6 +60,15 @@ resource "azurerm_mssql_database" "mssql_database" {
   }
 }
 
+resource "azurerm_network_security_perimeter_association" "this" {
+  count = var.network_security_perimeter_profile_id == null ? 0 : 1
+
+  name                                  = var.server_name
+  access_mode                           = "Enforced"
+  network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
+  resource_id                           = azurerm_mssql_server.sqlserver.id
+}
+
 data "azurerm_storage_account" "this" {
   name                = var.audit_storageaccount_name
   resource_group_name = var.common_resource_group
