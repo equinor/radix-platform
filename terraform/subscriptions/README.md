@@ -87,6 +87,17 @@ The base module associates the config Key Vault directly. The `key-vault`
 module associates the main vault when `network_security_perimeter_profile_id`
 is set; the base module always sets it.
 
+The base module requires `keyvault.secrets_user_id` to grant Key Vault Secrets
+User; the principal ID may be known only after apply. When using `key-vault`
+directly, omit its optional `kv_secrets_user` object to skip the assignment.
+
+### Container registry DNS
+
+The ACR module plans private DNS record addresses from the registry names and
+configured primary and secondary regions. It verifies the endpoint's returned
+DNS names match those addresses before creating records; review the module if
+Azure returns additional endpoint names.
+
 ### Extmon
 
 Extmon creates a perimeter for its storage accounts. Its Log Analytics
@@ -96,6 +107,11 @@ workspaces and Key Vault remain outside the perimeter.
 
 `s940radixinfra` and `s941radixinfra` are not associated with a perimeter
 through Terraform; their associations are managed manually.
+
+For global storage accounts, `storageaccount_global` creates blob diagnostics
+when `log_analytics_id` is set. Setting it to null omits the diagnostic
+setting, or removes an existing one. The module moves existing diagnostic
+settings to their new Terraform address without recreating them.
 
 ### State migration
 

@@ -7,6 +7,7 @@ resource "azurerm_key_vault" "config" {
   resource_group_name           = var.keyvault.config_resource_group_name
   tenant_id                     = data.azurerm_client_config.current.tenant_id
   public_network_access_enabled = false
+  rbac_authorization_enabled    = true
   soft_delete_retention_days    = 30
   purge_protection_enabled      = true
   tags = {
@@ -31,12 +32,14 @@ resource "azurerm_network_security_perimeter_association" "config_key_vault" {
 
 # The main keyvault.
 module "keyvault" {
-  source                     = "../key-vault"
-  location                   = var.location
-  vault_name                 = var.keyvault.name
-  resource_group_name        = var.keyvault.resource_group_name
-  vnet_resource_group        = var.vnet_resource_group
-  kv_secrets_user_id         = var.keyvault.secrets_user_id
+  source              = "../key-vault"
+  location            = var.location
+  vault_name          = var.keyvault.name
+  resource_group_name = var.keyvault.resource_group_name
+  vnet_resource_group = var.vnet_resource_group
+  kv_secrets_user = {
+    principal_id = var.keyvault.secrets_user_id
+  }
   subscription_contributor   = var.keyvault.subscription_contributor
   config_key_vault_id        = azurerm_key_vault.config.id
   config_key_vault_name      = azurerm_key_vault.config.name

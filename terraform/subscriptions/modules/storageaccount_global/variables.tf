@@ -103,6 +103,11 @@ variable "policyblobstorage_id" {
 }
 
 variable "log_analytics_id" {
-  description = "Log Analytics ID"
+  description = "Log Analytics workspace ID, or null to defer blob diagnostic settings."
   type        = string
+
+  validation {
+    condition     = var.log_analytics_id == null ? true : trimspace(var.log_analytics_id) != ""
+    error_message = "log_analytics_id must be a non-empty workspace ID or null."
+  }
 }

@@ -6,6 +6,27 @@ terraform {
     }
   }
 }
+
+locals {
+  # Keep keys configuration-derived: depends_on cannot make endpoint DNS names
+  # available for for_each during planning.
+  acr_dns_fqdns = {
+    app = toset([
+      "${lower(var.acr_user_cache_name)}.azurecr.io",
+      "${lower(var.acr_user_cache_name)}.${lower(replace(var.location, " ", ""))}.data.azurecr.io",
+      "${lower(var.acr_user_cache_name)}.${lower(replace(var.secondary_location, " ", ""))}.data.azurecr.io",
+    ])
+    env = toset([
+      "${lower(var.acr_user_image_name)}.azurecr.io",
+      "${lower(var.acr_user_image_name)}.${lower(replace(var.location, " ", ""))}.data.azurecr.io",
+      "${lower(var.acr_user_image_name)}.${lower(replace(var.secondary_location, " ", ""))}.data.azurecr.io",
+    ])
+    cache = toset([
+      "${lower(var.acr_system_cache_name)}.azurecr.io",
+      "${lower(var.acr_system_cache_name)}.${lower(replace(var.location, " ", ""))}.data.azurecr.io",
+    ])
+  }
+}
 ####################################################################################
 # User Cache ACR 
 resource "azurerm_container_registry" "this" {
@@ -63,23 +84,24 @@ resource "azurerm_private_endpoint" "this" {
   }
 }
 
-#####################################################################################
-# It is well known that the records need to be created after initial terrform apply
-# Maybe it can be fixed?
-
 resource "azurerm_private_dns_a_record" "dns_record" {
-  for_each = {
-    for k, v in azurerm_private_endpoint.this.custom_dns_configs : v.fqdn => v #if length(regexall("\\.", v.fqdn)) >= 3
-  }
+  for_each = local.acr_dns_fqdns.app
+
   name                = replace(each.key, ".azurecr.io", "")
   zone_name           = "privatelink.azurecr.io"
   resource_group_name = var.vnet_resource_group
   ttl                 = 300
-  records             = toset(each.value.ip_addresses)
+  records             = { for config in azurerm_private_endpoint.this.custom_dns_configs : lower(config.fqdn) => config.ip_addresses }[each.key]
   tags = {
     IaC = "terraform"
   }
-  depends_on = [azurerm_private_endpoint.this]
+
+  lifecycle {
+    precondition {
+      condition     = toset([for config in azurerm_private_endpoint.this.custom_dns_configs : lower(config.fqdn)]) == local.acr_dns_fqdns.app
+      error_message = "The app registry private endpoint DNS names do not match the configured registry and regions."
+    }
+  }
 }
 
 resource "azurerm_management_lock" "this" {
@@ -161,23 +183,24 @@ resource "azurerm_private_endpoint" "env" {
   }
 }
 
-#####################################################################################
-# It is well known that the records need to be created after initial terrform apply
-# Maybe it can be fixed?
-
 resource "azurerm_private_dns_a_record" "env" {
-  for_each = {
-    for k, v in azurerm_private_endpoint.env.custom_dns_configs : v.fqdn => v
-  }
+  for_each = local.acr_dns_fqdns.env
+
   name                = replace(each.key, ".azurecr.io", "")
   zone_name           = "privatelink.azurecr.io"
   resource_group_name = var.vnet_resource_group
   ttl                 = 300
-  records             = toset(each.value.ip_addresses)
+  records             = { for config in azurerm_private_endpoint.env.custom_dns_configs : lower(config.fqdn) => config.ip_addresses }[each.key]
   tags = {
     IaC = "terraform"
   }
-  depends_on = [azurerm_private_endpoint.env]
+
+  lifecycle {
+    precondition {
+      condition     = toset([for config in azurerm_private_endpoint.env.custom_dns_configs : lower(config.fqdn)]) == local.acr_dns_fqdns.env
+      error_message = "The environment registry private endpoint DNS names do not match the configured registry and regions."
+    }
+  }
 }
 
 resource "azurerm_management_lock" "env" {
@@ -259,23 +282,24 @@ resource "azurerm_private_endpoint" "cache" {
   }
 }
 
-#####################################################################################
-# It is well known that the records need to be created after initial terrform apply
-# Maybe it can be fixed?
-
 resource "azurerm_private_dns_a_record" "cache" {
-  for_each = {
-    for k, v in azurerm_private_endpoint.cache.custom_dns_configs : v.fqdn => v #if length(regexall("\\.", v.fqdn)) >= 3
-  }
+  for_each = local.acr_dns_fqdns.cache
+
   name                = replace(each.key, ".azurecr.io", "")
   zone_name           = "privatelink.azurecr.io"
   resource_group_name = var.vnet_resource_group
   ttl                 = 300
-  records             = toset(each.value.ip_addresses)
+  records             = { for config in azurerm_private_endpoint.cache.custom_dns_configs : lower(config.fqdn) => config.ip_addresses }[each.key]
   tags = {
     IaC = "terraform"
   }
-  depends_on = [azurerm_private_endpoint.cache]
+
+  lifecycle {
+    precondition {
+      condition     = toset([for config in azurerm_private_endpoint.cache.custom_dns_configs : lower(config.fqdn)]) == local.acr_dns_fqdns.cache
+      error_message = "The cache registry private endpoint DNS names do not match the configured registry and region."
+    }
+  }
 }
 
 resource "azurerm_management_lock" "cache" {

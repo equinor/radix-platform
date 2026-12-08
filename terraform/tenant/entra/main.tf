@@ -11,7 +11,8 @@ data "azurerm_subscription" "subscriptions" {
 
 #region Data Sources - Azure AD Groups
 data "azuread_group" "radix" {
-  display_name = "Radix Privileged Accounts"
+  # display_name = "Radix Privileged Accounts"
+  display_name = "AZAPPL S940 - Owner"
 }
 
 data "azuread_group" "s612_contributors" {
@@ -26,6 +27,11 @@ data "azuread_group" "s940_contributors" {
 
 data "azuread_group" "s941_contributors" {
   display_name     = "AZAPPL S941 - Contributor"
+  security_enabled = true
+}
+
+data "azuread_group" "r303_contributors" {
+  display_name     = "AZAPPL R303 - Contributor"
   security_enabled = true
 }
 #endregion Data Sources - Azure AD Groups
@@ -124,6 +130,7 @@ resource "azuread_application_redirect_uris" "swaggerui" {
     "http://localhost:3001/swaggerui/oauth2-redirect.html",
     "http://localhost:3002/swaggerui/oauth2-redirect.html",
     "http://localhost:3003/swaggerui/oauth2-redirect.html",
+    "https://varia.equinor.com/oauth2-redirect.html",
 
     # radix-api (dnsAlias: api)
     "https://api.radix.equinor.com/swaggerui/oauth2-redirect.html",
@@ -240,4 +247,9 @@ resource "azurerm_role_assignment" "kubernetes_list_cluster_credentials_s612" {
   scope                = data.azurerm_subscription.subscriptions["s612"].id
   role_definition_name = "Azure Kubernetes Service Cluster User Role"
   principal_id         = data.azuread_group.s612_contributors.object_id
+}
+resource "azurerm_role_assignment" "kubernetes_list_cluster_credentials_r303" {
+  scope                = data.azurerm_subscription.subscriptions["s303"].id
+  role_definition_name = "Azure Kubernetes Service Cluster User Role"
+  principal_id         = data.azuread_group.r303_contributors.object_id
 }
