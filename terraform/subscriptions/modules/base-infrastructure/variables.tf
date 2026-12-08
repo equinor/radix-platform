@@ -41,7 +41,7 @@ variable "keyvault" {
     config_name                = string
     config_resource_group_name = string
     subscription_contributor   = string
-    secrets_user_id            = optional(string, "")
+    secrets_user_id            = string
     lock_creator_role_name     = string
   })
 }

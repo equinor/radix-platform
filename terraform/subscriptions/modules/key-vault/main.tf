@@ -48,6 +48,7 @@ resource "azurerm_key_vault" "this" {
   soft_delete_retention_days    = var.testzone ? 7 : 90
   purge_protection_enabled      = var.testzone ? false : true
   public_network_access_enabled = false
+  rbac_authorization_enabled    = true
   tags = {
     IaC = "terraform"
   }
@@ -69,27 +70,17 @@ resource "azurerm_network_security_perimeter_association" "this" {
 }
 
 resource "azurerm_role_assignment" "this" {
-  count              = var.kv_secrets_user_id != "" ? 1 : 0
+  count              = var.kv_secrets_user == null ? 0 : 1
   scope              = azurerm_key_vault.this.id
   role_definition_id = data.azurerm_role_definition.this.id
-  principal_id       = var.kv_secrets_user_id
-}
+  principal_id       = var.kv_secrets_user.principal_id
 
-resource "azurerm_key_vault_access_policy" "this" {
-  for_each     = var.enable_rbac_authorization == false ? { "${var.vault_name}" : true } : {}
-  key_vault_id = azurerm_key_vault.this.id
-  tenant_id    = data.azurerm_client_config.current.tenant_id
-  object_id    = data.azuread_group.this.object_id
-
-  certificate_permissions = [
-    "Get", "List", "Update", "Create", "Import", "Delete", "Recover", "Backup", "Restore", "ManageContacts", "ManageIssuers", "GetIssuers", "ListIssuers", "SetIssuers", "DeleteIssuers"
-  ]
-  key_permissions = [
-    "Get", "List", "Update", "Create", "Import", "Delete", "Recover", "Backup", "Restore"
-  ]
-  secret_permissions = [
-    "Get", "List", "Set", "Delete", "Recover", "Backup", "Restore"
-  ]
+  lifecycle {
+    precondition {
+      condition     = var.kv_secrets_user.principal_id != null && var.kv_secrets_user.principal_id != ""
+      error_message = "kv_secrets_user.principal_id must be provided when a Key Vault Secrets User is configured."
+    }
+  }
 }
 
 resource "azurerm_private_endpoint" "this" {

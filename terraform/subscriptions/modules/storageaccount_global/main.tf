@@ -64,22 +64,14 @@ resource "azurerm_management_lock" "this" {
 ##
 
 resource "azurerm_monitor_diagnostic_setting" "blob" {
+  count = var.log_analytics_id == null ? 0 : 1
+
   name                       = "Radix-diagnostics"
   target_resource_id         = "${azurerm_storage_account.storageaccount.id}/blobServices/default/"
   log_analytics_workspace_id = var.log_analytics_id
 
   enabled_log {
     category_group = "audit"
-  }
-
-  metric {
-    category = "Capacity"
-    enabled  = false
-  }
-
-  metric {
-    category = "Transaction"
-    enabled  = false
   }
 }
 

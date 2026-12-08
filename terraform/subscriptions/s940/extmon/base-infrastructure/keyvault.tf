@@ -4,6 +4,7 @@ resource "azurerm_key_vault" "config" {
   resource_group_name           = module.config.common_resource_group
   tenant_id                     = data.azurerm_client_config.current.tenant_id
   public_network_access_enabled = false
+  rbac_authorization_enabled    = true
   soft_delete_retention_days    = 30
   purge_protection_enabled      = true
   tags = {

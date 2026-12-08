@@ -22,6 +22,7 @@ variable "subscriptions" {
     s612 = "939950ec-da7e-4349-8b8d-77d9c278af04"
     s940 = "ded7ca41-37c8-4085-862f-b11d21ab341a"
     s941 = "16ede44b-1f74-40a5-b428-46cca9a5741b"
+    s303 = "77ad5999-28bc-45eb-aee6-9e95bdc0d216"
   }
 }
 

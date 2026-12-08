@@ -34,16 +34,12 @@ variable "purge_protection_enabled" {
   default     = true
 }
 
-variable "enable_rbac_authorization" {
-  description = "Should RBAC authorization be enabled for this Key vault?"
-  type        = bool
-  default     = true
-}
-
-variable "kv_secrets_user_id" {
-  description = "The ID of the App that got Key Vault Secrets user permission?"
-  type        = string
-  default     = ""
+variable "kv_secrets_user" {
+  description = "Principal to grant Key Vault Secrets User, or null to omit the assignment. The object must be known during planning."
+  type = object({
+    principal_id = string
+  })
+  default = null
 }
 
 variable "vnet_resource_group" {
