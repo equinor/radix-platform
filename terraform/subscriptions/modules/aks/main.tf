@@ -7,6 +7,19 @@ terraform {
   }
 }
 
+locals {
+  node_os_maintenance_schedule = {
+    day_of_week = "Wednesday"
+    start_time  = "21:00"
+    duration    = 9
+  }
+}
+
+output "node_os_maintenance_schedule" {
+  description = "Fixed node OS maintenance schedule values used by maintenance reminders."
+  value       = local.node_os_maintenance_schedule
+}
+
 resource "azurerm_kubernetes_cluster" "this" {
   name                             = var.cluster_name
   resource_group_name              = var.resource_group
@@ -39,10 +52,10 @@ resource "azurerm_kubernetes_cluster" "this" {
     content {
       frequency   = "RelativeMonthly"
       interval    = 1
-      duration    = maintenance_window_node_os.value.duration
+      duration    = local.node_os_maintenance_schedule.duration
       week_index  = maintenance_window_node_os.value.week_index
-      day_of_week = maintenance_window_node_os.value.day_of_week
-      start_time  = maintenance_window_node_os.value.start_time
+      day_of_week = local.node_os_maintenance_schedule.day_of_week
+      start_time  = local.node_os_maintenance_schedule.start_time
       utc_offset  = maintenance_window_node_os.value.utc_offset
     }
   }
