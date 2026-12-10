@@ -40,9 +40,8 @@ data "github_repository_file" "aks_authorized_ip_ranges" {
 }
 
 locals {
-  # Node OS maintenance runs on the second Thursday of the month
-  node_os_maintenance_week_index  = "Second"
-  node_os_maintenance_day_of_week = "Thursday"
+  # Node OS maintenance runs on the second Wednesday of the month
+  node_os_maintenance_week_index = "Second"
 }
 
 module "aks" {
@@ -90,8 +89,7 @@ module "aks" {
   scalediagnostic_enabled           = lookup(module.config.cluster[each.key], "scalediagnostic_enabled", false)
   node_os_upgrade_channel           = lookup(module.config.cluster[each.key], "node_os_planned_updates_enabled", false) ? "NodeImage" : "None"
   maintenance_window_node_os = lookup(module.config.cluster[each.key], "node_os_planned_updates_enabled", false) ? {
-    week_index  = local.node_os_maintenance_week_index
-    day_of_week = local.node_os_maintenance_day_of_week
+    week_index = local.node_os_maintenance_week_index
   } : null
 }
 
@@ -108,7 +106,9 @@ module "maintenance_alert" {
   key_vault_resource_group               = "common-${module.config.new_environment}"
   email_address                          = "radix@statoilsrm.onmicrosoft.com"
   week_index                             = local.node_os_maintenance_week_index
-  day_of_week                            = local.node_os_maintenance_day_of_week
+  day_of_week                            = module.aks[each.key].node_os_maintenance_schedule.day_of_week
+  start_time                             = module.aks[each.key].node_os_maintenance_schedule.start_time
+  duration_hours                         = module.aks[each.key].node_os_maintenance_schedule.duration
   days_before                            = 7
 }
 

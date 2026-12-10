@@ -56,9 +56,8 @@ variable "days_before" {
 }
 
 variable "start_time" {
-  description = "Start time of the maintenance window, matching the aks module's maintenance_window_node_os.start_time."
+  description = "Start time of the maintenance window from the aks module's node_os_maintenance_schedule output."
   type        = string
-  default     = "00:00"
 }
 
 variable "utc_offset" {
@@ -68,7 +67,6 @@ variable "utc_offset" {
 }
 
 variable "duration_hours" {
-  description = "Duration of the maintenance window in hours, matching the aks module's maintenance_window_node_os.duration."
+  description = "Duration of the maintenance window in hours from the aks module's node_os_maintenance_schedule output."
   type        = number
-  default     = 6
 }

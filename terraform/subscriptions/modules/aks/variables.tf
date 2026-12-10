@@ -149,10 +149,7 @@ variable "node_os_upgrade_channel" {
 variable "maintenance_window_node_os" {
   description = "Monthly maintenance window for automatic node OS upgrades. Set to null to leave the maintenance window unscheduled."
   type = object({
-    week_index  = string # First, Second, Third, Fourth or Last
-    day_of_week = string
-    duration    = optional(number, 6)
-    start_time  = optional(string, "00:00")
+    week_index = string # First, Second, Third, Fourth or Last
     # Norway is UTC+1 (CET) / UTC+2 during DST (CEST); AKS only accepts a fixed offset, so this doesn't auto-adjust for DST.
     utc_offset = optional(string, "+01:00")
   })
