@@ -1,5 +1,5 @@
 # MS SQL Server
-module "mssql-database" {
+module "mssql-database_cost_allocation" {
   source                                = "../../../modules/mssqldatabase"
   env                                   = module.config.environment
   database_name                         = "sqldb-radix-cost-allocation"
@@ -58,7 +58,7 @@ module "mi-reader" {
 }
 
 output "mi-client-id" {
-  value = module.mssql-database.mi-admin
+  value = module.mssql-database_cost_allocation.mi-admin
 }
 
 output "mi-writer" {
