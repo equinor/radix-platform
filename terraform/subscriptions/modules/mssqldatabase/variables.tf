@@ -85,6 +85,12 @@ variable "database_tags" {
   default = {}
 }
 
+variable "network_security_perimeter_profile_id" {
+  description = "Network security perimeter profile ID to associate with the SQL server."
+  type        = string
+  default     = null
+}
+
 variable "virtual_network" {
   type    = string
   default = "vnet-hub"
