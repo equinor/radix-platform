@@ -58,6 +58,15 @@ resource "azurerm_mysql_flexible_server_active_directory_administrator" "grafana
   tenant_id   = data.azurerm_client_config.current.tenant_id
 }
 
+resource "azurerm_mysql_flexible_server_configuration" "grafana_aad_auth_only" {
+  name                = "aad_auth_only"
+  resource_group_name = azurerm_mysql_flexible_server.grafana.resource_group_name
+  server_name         = azurerm_mysql_flexible_server.grafana.name
+  value               = "ON"
+
+  depends_on = [azurerm_mysql_flexible_server_active_directory_administrator.grafana]
+}
+
 
 output "mi-admin-client-id" {
   value = module.grafana-mi-admin.client-id

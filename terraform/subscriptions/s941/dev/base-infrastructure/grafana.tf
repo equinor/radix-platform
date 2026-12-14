@@ -49,14 +49,22 @@ resource "azurerm_mysql_flexible_database" "grafana" {
   server_name = azurerm_mysql_flexible_server.grafana.name
 }
 
-# resource "azurerm_mysql_flexible_server_active_directory_administrator" "grafana" {
-#   identity_id = module.grafana-mi-server.id
-#   login       = data.azuread_group.sql_admin.display_name
-#   object_id   = data.azuread_group.sql_admin.object_id
-#   server_id   = azurerm_mysql_flexible_server.grafana.id
-#   tenant_id   = data.azurerm_client_config.current.tenant_id
-# }
+resource "azurerm_mysql_flexible_server_active_directory_administrator" "grafana" {
+  identity_id = module.grafana-mi-server.id
+  login       = data.azuread_group.sql_admin.display_name
+  object_id   = data.azuread_group.sql_admin.object_id
+  server_id   = azurerm_mysql_flexible_server.grafana.id
+  tenant_id   = data.azurerm_client_config.current.tenant_id
+}
 
+resource "azurerm_mysql_flexible_server_configuration" "grafana_aad_auth_only" {
+  name                = "aad_auth_only"
+  resource_group_name = azurerm_mysql_flexible_server.grafana.resource_group_name
+  server_name         = azurerm_mysql_flexible_server.grafana.name
+  value               = "ON"
+
+  depends_on = [azurerm_mysql_flexible_server_active_directory_administrator.grafana]
+}
 
 output "mi-admin-client-id" {
   value = module.grafana-mi-admin.client-id

@@ -65,3 +65,12 @@ resource "azurerm_mysql_flexible_server_configuration" "disable_autopk" {
   server_name         = var.server_name
   value               = var.generate_invisible_primary
 }
+
+resource "azurerm_mysql_flexible_server_configuration" "aad_auth_only" {
+  name                = "aad_auth_only"
+  resource_group_name = azurerm_mysql_flexible_server.this.resource_group_name
+  server_name         = azurerm_mysql_flexible_server.this.name
+  value               = "ON"
+
+  depends_on = [azurerm_mysql_flexible_server_active_directory_administrator.this]
+}
