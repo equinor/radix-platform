@@ -50,16 +50,6 @@ module "base" {
   virtual_network_subnet_id          = module.azurerm_virtual_network.azurerm_subnet_id
 }
 
-moved {
-  from = module.grafana-mi-server
-  to   = module.base.module.grafana-mi-server
-}
-
-moved {
-  from = module.grafana-mi-admin
-  to   = module.base.module.grafana-mi-admin
-}
-
 output "mi-admin-client-id" {
   value = module.base.grafana_mi_admin_client_id
 }

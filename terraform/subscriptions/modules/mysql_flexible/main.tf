@@ -5,11 +5,6 @@ data "azuread_group" "sql_admin" {
   security_enabled = true
 }
 
-moved {
-  from = random_password.grafana_mysql_admin[0]
-  to   = random_password.grafana_mysql_admin
-}
-
 resource "random_password" "grafana_mysql_admin" {
   length  = 32
   special = true

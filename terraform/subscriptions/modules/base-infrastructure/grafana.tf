@@ -13,11 +13,6 @@ module "grafana-mi-admin" {
   location            = var.location
 }
 
-moved {
-  from = module.grafana[0]
-  to   = module.grafana
-}
-
 module "grafana" {
   source                       = "../mysql_flexible"
   server_name                  = var.grafana.server_name

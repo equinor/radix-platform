@@ -55,16 +55,6 @@ module "base" {
   depends_on = [module.azurerm_virtual_network]
 }
 
-moved {
-  from = module.grafana-mi-server
-  to   = module.base.module.grafana-mi-server
-}
-
-moved {
-  from = module.grafana-mi-admin
-  to   = module.base.module.grafana-mi-admin
-}
-
 output "mi-admin-client-id" {
   value = module.base.grafana_mi_admin_client_id
 }
