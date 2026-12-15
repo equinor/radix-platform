@@ -48,16 +48,6 @@ module "base" {
   virtual_network_subnet_id          = module.azurerm_virtual_network.azurerm_subnet_id
 }
 
-moved {
-  from = module.grafana-mi-server
-  to   = module.base.module.grafana-mi-server
-}
-
-moved {
-  from = module.grafana-mi-admin
-  to   = module.base.module.grafana-mi-admin
-}
-
 #region External AMPLS workspaces
 data "azurerm_key_vault_secret" "external_ampls_ids" {
   name         = "external-ampls-ids"
