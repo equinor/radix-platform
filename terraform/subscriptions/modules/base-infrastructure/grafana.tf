@@ -1,7 +1,5 @@
 module "grafana" {
-  count  = var.grafana != null ? 1 : 0
   source = "../mysql_flexible"
-
   server_name                   = var.grafana.server_name
   resource_group_name           = var.common_resource_group
   location                      = var.location
