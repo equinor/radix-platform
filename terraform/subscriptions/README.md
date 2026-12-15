@@ -24,6 +24,24 @@ the environment root.
 | Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount` | always |
 | SQL servers for `sql-radix-cost-allocation-<env>` and `sql-radix-vulnerability-scan-<env>` | `mssqldatabase` | always; each server association covers its database |
 
+### Inbound access rules
+
+`base-infrastructure` defines default inbound access rules that are always
+applied to every environment:
+
+- `Bouvet`, `Equinor` and `radix-github-runner` allow the CIDRs listed under
+  the `bouvet`, `equinor` and `radix-runner` keys in
+  `docs/infrastructure/ip-addresses.yaml` in the `equinor/radix-private`
+  repository (branch `define-ip-yaml-for-terraform`). Reading the file requires
+  GitHub credentials, e.g. `GITHUB_TOKEN` or a `gh auth login` session.
+- `azure-container-registry` allows the `AzureContainerRegistry` service tag.
+
+An environment can add rules with `inbound_access_rules` in the
+`network_security_perimeter` variable. It is a map keyed by rule name; each
+rule sets exactly one of `address_prefixes`, `service_tags` or
+`subscription_ids`. Default rule names cannot be reused, so the defaults
+cannot be overridden or removed.
+
 ### Log Analytics
 
 `log-analytics` manages the workspace, AMPLS scoped service and perimeter

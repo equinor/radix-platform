@@ -27,3 +27,21 @@ variable "associations" {
   }))
   default = {}
 }
+
+variable "inbound_access_rules" {
+  description = "Named inbound access rules for the network security perimeter profile. Each rule must set exactly one of address_prefixes, service_tags or subscription_ids."
+  type = map(object({
+    address_prefixes = optional(list(string))
+    service_tags     = optional(list(string))
+    subscription_ids = optional(list(string))
+  }))
+  default = {}
+
+  validation {
+    condition = alltrue([
+      for rule in values(var.inbound_access_rules) :
+      length([for v in [rule.address_prefixes, rule.service_tags, rule.subscription_ids] : v if v != null]) == 1
+    ])
+    error_message = "Each inbound access rule must set exactly one of address_prefixes, service_tags or subscription_ids."
+  }
+}
