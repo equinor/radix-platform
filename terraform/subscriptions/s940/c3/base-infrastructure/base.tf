@@ -26,6 +26,7 @@ module "base" {
     federated_credential_name  = "radix-platform-env-${module.config.environment}"
   }
   grafana = {
+    environment                   = module.config.environment
     server_name                   = "radix-grafana-${module.config.environment}"
     administrator_login           = "radixadmin"
     manage_administrator_password = true
@@ -36,7 +37,6 @@ module "base" {
     backup_retention_days         = 14
     geo_redundant_backup_enabled  = false
     sku_name                      = "B_Standard_B2ms"
-    identity_id                   = module.grafana-mi-server.id
     sql_admin_display_name        = "Radix SQL server admin - c2"
     database_name                 = "grafana"
   }
@@ -49,6 +49,29 @@ module "base" {
   terraform_state_storage_account_id = data.azurerm_storage_account.terraform_state.id
   virtual_network_private_dns_zone   = module.azurerm_virtual_network.data.private_dns_zone
   virtual_network_subnet_id          = module.azurerm_virtual_network.azurerm_subnet_id
+}
+
+moved {
+  from = module.grafana-mi-server
+  to   = module.base.module.grafana-mi-server
+}
+
+moved {
+  from = module.grafana-mi-admin
+  to   = module.base.module.grafana-mi-admin
+}
+
+output "mi-admin-client-id" {
+  value = module.base.grafana_mi_admin_client_id
+}
+output "mi-admin-name" {
+  value = module.base.grafana_mi_admin_name
+}
+output "mi-server-client-id" {
+  value = module.base.grafana_mi_server_client_id
+}
+output "mi-server-name" {
+  value = module.base.grafana_mi_server_name
 }
 
 output "radix_id_gitrunner_locker_client_id" {

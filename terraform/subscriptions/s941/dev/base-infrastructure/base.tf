@@ -43,16 +43,39 @@ module "base" {
     postgres_sku_name         = "B_Standard_B1ms"
   }
   grafana = {
+    environment                  = module.config.environment
     server_name                  = "s941-radix-grafana-${module.config.environment}"
     private_networking_enabled   = true
     backup_retention_days        = 7
     geo_redundant_backup_enabled = true
     sku_name                     = "B_Standard_B1ms"
-    identity_id                  = module.grafana-mi-server.id
     sql_admin_display_name       = data.azuread_group.sql_admin.display_name
     database_name                = "grafana"
   }
   depends_on = [module.azurerm_virtual_network]
+}
+
+moved {
+  from = module.grafana-mi-server
+  to   = module.base.module.grafana-mi-server
+}
+
+moved {
+  from = module.grafana-mi-admin
+  to   = module.base.module.grafana-mi-admin
+}
+
+output "mi-admin-client-id" {
+  value = module.base.grafana_mi_admin_client_id
+}
+output "mi-admin-name" {
+  value = module.base.grafana_mi_admin_name
+}
+output "mi-server-client-id" {
+  value = module.base.grafana_mi_server_client_id
+}
+output "mi-server-name" {
+  value = module.base.grafana_mi_server_name
 }
 
 output "easyauth_app_client_id" {

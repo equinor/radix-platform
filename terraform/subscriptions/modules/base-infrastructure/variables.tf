@@ -138,8 +138,9 @@ variable "easyauth" {
 }
 
 variable "grafana" {
-  description = "Grafana MySQL settings. The MySQL server is managed only when set."
+  description = "Grafana MySQL and managed identity settings."
   type = object({
+    environment                   = string
     server_name                   = string
     administrator_login           = optional(string)
     manage_administrator_password = optional(bool, false)
@@ -151,11 +152,9 @@ variable "grafana" {
     geo_redundant_backup_enabled  = bool
     sku_name                      = string
     storage_size_gb               = optional(number)
-    identity_id                   = string
     sql_admin_display_name        = string
     database_name                 = string
   })
-  default = null
 }
 
 variable "network_security_perimeter" {
