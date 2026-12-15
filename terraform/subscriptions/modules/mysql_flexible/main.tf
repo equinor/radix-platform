@@ -5,15 +5,19 @@ data "azuread_group" "sql_admin" {
   security_enabled = true
 }
 
+moved {
+  from = random_password.grafana_mysql_admin[0]
+  to   = random_password.grafana_mysql_admin
+}
+
 resource "random_password" "grafana_mysql_admin" {
-  count   = var.manage_administrator_password ? 1 : 0
   length  = 32
   special = true
 }
 
 resource "azurerm_mysql_flexible_server" "this" {
   administrator_login          = var.administrator_login
-  administrator_password       = var.manage_administrator_password ? random_password.grafana_mysql_admin[0].result : null
+  administrator_password       = random_password.grafana_mysql_admin.result
   location                     = var.location
   name                         = var.server_name
   resource_group_name          = var.resource_group_name

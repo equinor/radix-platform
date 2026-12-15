@@ -3,12 +3,6 @@ variable "administrator_login" {
   type    = string
 }
 
-variable "manage_administrator_password" {
-  description = "Whether to generate and manage a MySQL administrator password."
-  type        = bool
-  default     = true
-}
-
 variable "location" {
   default = "northeurope"
   type    = string
