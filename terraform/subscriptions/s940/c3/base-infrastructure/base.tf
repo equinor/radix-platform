@@ -25,6 +25,21 @@ module "base" {
     locker_resource_group_name = module.config.common_resource_group
     federated_credential_name  = "radix-platform-env-${module.config.environment}"
   }
+  grafana = {
+    server_name                   = "radix-grafana-${module.config.environment}"
+    administrator_login           = "radixadmin"
+    manage_administrator_password = true
+    mysql_version                 = 8.4
+    public_network_access         = "Disabled"
+    private_networking_enabled    = true
+    generate_invisible_primary    = "Off"
+    backup_retention_days         = 14
+    geo_redundant_backup_enabled  = false
+    sku_name                      = "B_Standard_B2ms"
+    identity_id                   = module.grafana-mi-server.id
+    sql_admin_display_name        = "Radix SQL server admin - c2"
+    database_name                 = "grafana"
+  }
   enable_resource_locks              = true
   vnet_resource_group                = module.config.vnet_resource_group
   common_resource_group              = module.config.common_resource_group

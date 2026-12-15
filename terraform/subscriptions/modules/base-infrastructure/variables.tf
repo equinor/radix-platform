@@ -137,6 +137,27 @@ variable "easyauth" {
   }
 }
 
+variable "grafana" {
+  description = "Grafana MySQL settings. The MySQL server is managed only when set."
+  type = object({
+    server_name                   = string
+    administrator_login           = optional(string)
+    manage_administrator_password = optional(bool, false)
+    mysql_version                 = optional(number)
+    public_network_access         = optional(string)
+    private_networking_enabled    = optional(bool, false)
+    generate_invisible_primary    = optional(string)
+    backup_retention_days         = number
+    geo_redundant_backup_enabled  = bool
+    sku_name                      = string
+    storage_size_gb               = optional(number)
+    identity_id                   = string
+    sql_admin_display_name        = string
+    database_name                 = string
+  })
+  default = null
+}
+
 variable "network_security_perimeter" {
   description = "Network security perimeter owned by this environment. Associations are resources attached to the perimeter profile; all associations are Enforced."
   type = object({

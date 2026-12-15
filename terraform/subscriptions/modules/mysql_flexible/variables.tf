@@ -3,6 +3,12 @@ variable "administrator_login" {
   type    = string
 }
 
+variable "manage_administrator_password" {
+  description = "Whether to generate and manage a MySQL administrator password."
+  type        = bool
+  default     = true
+}
+
 variable "location" {
   default = "northeurope"
   type    = string
@@ -35,8 +41,20 @@ variable "sku_name" {
   type = string
 }
 
+variable "storage_size_gb" {
+  description = "MySQL server storage size in GB, or null to leave it unmanaged."
+  type        = number
+  default     = null
+}
+
 variable "mysql_version" {
   type = number
+}
+
+variable "public_network_access" {
+  description = "Public network access mode, or null to leave it unmanaged."
+  type        = string
+  default     = "Disabled"
 }
 
 variable "identity_ids" {
@@ -53,6 +71,12 @@ variable "database_name" {
 
 variable "vnet_resource_group" {
   type = string
+}
+
+variable "private_networking_enabled" {
+  description = "Whether to manage a private endpoint and DNS record."
+  type        = bool
+  default     = true
 }
 
 variable "virtual_network" {

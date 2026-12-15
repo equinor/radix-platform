@@ -34,10 +34,9 @@ resource "azuread_group_member" "admin" {
 resource "azurerm_federated_identity_credential" "admin-fedcred" {
   for_each = var.admin_federated_credentials
 
-  audience            = ["api://AzureADTokenExchange"]
-  issuer              = each.value.issuer
-  name                = "gh-radix-${var.server_name}-admin-${each.key}"
-  parent_id           = azurerm_user_assigned_identity.admin.id
-  resource_group_name = var.rg_name
-  subject             = each.value.subject
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = each.value.issuer
+  name                      = "gh-radix-${var.server_name}-admin-${each.key}"
+  user_assigned_identity_id = azurerm_user_assigned_identity.admin.id
+  subject                   = each.value.subject
 }

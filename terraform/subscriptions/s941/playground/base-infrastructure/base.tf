@@ -42,6 +42,16 @@ module "base" {
     postgres_admin_group_name = data.azuread_group.sql_admin.display_name
     postgres_sku_name         = "B_Standard_B1ms"
   }
+  grafana = {
+    server_name                  = "s941-radix-grafana-${module.config.environment}"
+    private_networking_enabled   = true
+    backup_retention_days        = 7
+    geo_redundant_backup_enabled = true
+    sku_name                     = "B_Standard_B1ms"
+    identity_id                  = module.grafana-mi-server.id
+    sql_admin_display_name       = data.azuread_group.sql_admin.display_name
+    database_name                = "grafana"
+  }
 }
 
 output "easyauth_app_client_id" {
