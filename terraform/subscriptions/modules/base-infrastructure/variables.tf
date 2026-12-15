@@ -154,7 +154,7 @@ variable "network_security_perimeter" {
   })
 
   validation {
-    condition     = length(setintersection(keys(var.network_security_perimeter.inbound_access_rules), keys(local.default_inbound_access_rules))) == 0
+    condition     = length(setintersection([for name in keys(var.network_security_perimeter.inbound_access_rules) : lower(name)], [for name in keys(local.default_inbound_access_rules) : lower(name)])) == 0
     error_message = "network_security_perimeter.inbound_access_rules must not use the names of the default rules (${join(", ", keys(local.default_inbound_access_rules))})."
   }
 }
