@@ -15,7 +15,7 @@ resource "azurerm_log_analytics_workspace" "this" {
   retention_in_days                  = var.retention_in_days
   internet_ingestion_enabled         = true
   internet_query_enabled             = true
-  local_authentication_disabled      = true
+  local_authentication_enabled       = false
   allow_resource_only_permissions    = false
   reservation_capacity_in_gb_per_day = var.acr_reservation
 

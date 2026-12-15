@@ -9,7 +9,7 @@ module "grafana-mi-server" {
 
 resource "azurerm_mysql_flexible_server" "grafana" {
   location                     = module.config.location
-  name                         = "${module.config.subscription_shortname}-radix-grafana-${module.config.environment}-prod"
+  name                         = "s940-radix-grafana-${module.config.environment}-prod"
   resource_group_name          = module.config.common_resource_group
   zone                         = 2
   backup_retention_days        = 14
@@ -49,4 +49,43 @@ resource "azurerm_mysql_flexible_server_active_directory_administrator" "grafana
   object_id   = data.azuread_group.sql_admin.object_id
   server_id   = azurerm_mysql_flexible_server.grafana.id
   tenant_id   = data.azurerm_client_config.current.tenant_id
+}
+
+resource "azurerm_mysql_flexible_server_configuration" "grafana_aad_auth_only" {
+  name                = "aad_auth_only"
+  resource_group_name = azurerm_mysql_flexible_server.grafana.resource_group_name
+  server_name         = azurerm_mysql_flexible_server.grafana.name
+  value               = "ON"
+
+  depends_on = [azurerm_mysql_flexible_server_active_directory_administrator.grafana]
+}
+
+resource "azurerm_private_endpoint" "grafana" {
+  name                = "pe-${azurerm_mysql_flexible_server.grafana.name}"
+  location            = module.config.location
+  resource_group_name = module.config.vnet_resource_group
+  subnet_id           = module.azurerm_virtual_network.azurerm_subnet_id
+
+  private_service_connection {
+    name                           = "pe-${azurerm_mysql_flexible_server.grafana.name}"
+    private_connection_resource_id = azurerm_mysql_flexible_server.grafana.id
+    subresource_names              = ["mysqlServer"]
+    is_manual_connection           = false
+  }
+
+  tags = {
+    IaC = "terraform"
+  }
+}
+
+resource "azurerm_private_dns_a_record" "grafana" {
+  name                = azurerm_mysql_flexible_server.grafana.name
+  zone_name           = module.azurerm_virtual_network.data.private_dns_zone["privatelink.mysql.database.azure.com"].name
+  resource_group_name = module.config.vnet_resource_group
+  ttl                 = 300
+  records             = azurerm_private_endpoint.grafana.custom_dns_configs[0].ip_addresses
+
+  tags = {
+    IaC = "terraform"
+  }
 }

@@ -56,3 +56,23 @@ output "easyauth_postgres_host" {
   description = "Dex Postgres server FQDN (radix-flux EASYAUTH_POSTGRES_HOST). null when EasyAuth is disabled."
   value       = one(module.easyauth[*].postgres_host)
 }
+
+output "grafana_mi_admin_client_id" {
+  description = "Grafana admin managed identity client ID."
+  value       = module.grafana-mi-admin.client-id
+}
+
+output "grafana_mi_admin_name" {
+  description = "Grafana admin managed identity name."
+  value       = module.grafana-mi-admin.name
+}
+
+output "grafana_mi_server_client_id" {
+  description = "Grafana server managed identity client ID."
+  value       = module.grafana-mi-server.client-id
+}
+
+output "grafana_mi_server_name" {
+  description = "Grafana server managed identity name."
+  value       = module.grafana-mi-server.name
+}
