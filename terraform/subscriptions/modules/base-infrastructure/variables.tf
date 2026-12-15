@@ -138,7 +138,7 @@ variable "easyauth" {
 }
 
 variable "network_security_perimeter" {
-  description = "Network security perimeter owned by this environment. Associations are resources attached to the perimeter profile; all associations are Enforced."
+  description = "Network security perimeter owned by this environment. Associations are resources attached to the perimeter profile; all associations are Enforced. Inbound access rules are keyed by rule name; each rule sets exactly one of address_prefixes, service_tags or subscription_ids. These rules are added to the default rules (Bouvet, Equinor and radix-github-runner IPs from the config Key Vault, and the AzureContainerRegistry service tag), which are always applied and cannot be overridden."
   type = object({
     name                = string
     resource_group_name = string
@@ -146,5 +146,15 @@ variable "network_security_perimeter" {
       name        = string
       resource_id = string
     })), {})
+    inbound_access_rules = optional(map(object({
+      address_prefixes = optional(list(string))
+      service_tags     = optional(list(string))
+      subscription_ids = optional(list(string))
+    })), {})
   })
+
+  validation {
+    condition     = length(setintersection(keys(var.network_security_perimeter.inbound_access_rules), keys(local.default_inbound_access_rules))) == 0
+    error_message = "network_security_perimeter.inbound_access_rules must not use the names of the default rules (${join(", ", keys(local.default_inbound_access_rules))})."
+  }
 }

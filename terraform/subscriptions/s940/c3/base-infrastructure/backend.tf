@@ -8,6 +8,10 @@ terraform {
       source  = "hashicorp/azuread"
       version = "< 3.0.0"
     }
+    github = {
+      source  = "integrations/github"
+      version = "~> 6.0"
+    }
   }
 
   backend "azurerm" {
@@ -27,3 +31,6 @@ provider "azurerm" {
   features {}
 }
 
+provider "github" {
+  owner = "equinor"
+}

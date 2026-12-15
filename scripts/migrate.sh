@@ -305,19 +305,6 @@ secrets=(
 check_secrets_exist "${AZ_RESOURCE_KEYVAULT_CONFIG}" "${secrets[@]}"
 
 #######################################################################################
-### Check if kubernetes-api-auth-ip-range are defined
-### Read from radix-private docs and check if it is defined. If not, exit with error.
-if ! ip_list=$(GH_PAGER=cat gh api repos/equinor/radix-private/contents/docs/infrastructure/kubernetes-api-auth-ip-range.txt | jq -r .content | base64 -d | tr -d '\n'); then
-    echo "ERROR: Failed to retrieve kubernetes-api-auth-ip-range.txt from radix-private repo" >&2
-    exit 1
-fi
-if [[ -z "$ip_list" ]]; then
-    echo "ERROR: kubernetes-api-auth-ip-range.txt is empty" >&2
-    exit 1
-fi
-
-
-#######################################################################################
 ### Verifying Data Contributor on scope of subscription is activated
 ###
 
