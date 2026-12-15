@@ -137,6 +137,25 @@ variable "easyauth" {
   }
 }
 
+variable "grafana" {
+  description = "Grafana MySQL and managed identity settings."
+  type = object({
+    environment                  = string
+    server_name                  = string
+    administrator_login          = optional(string)
+    mysql_version                = optional(number)
+    public_network_access        = optional(string)
+    private_networking_enabled   = optional(bool, false)
+    generate_invisible_primary   = optional(string)
+    backup_retention_days        = number
+    geo_redundant_backup_enabled = bool
+    sku_name                     = string
+    storage_size_gb              = optional(number)
+    sql_admin_display_name       = string
+    database_name                = string
+  })
+}
+
 variable "network_security_perimeter" {
   description = "Network security perimeter owned by this environment. Associations are resources attached to the perimeter profile; all associations are Enforced."
   type = object({

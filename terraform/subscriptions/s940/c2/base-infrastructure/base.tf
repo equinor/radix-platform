@@ -25,6 +25,17 @@ module "base" {
     locker_resource_group_name = module.config.common_resource_group
     federated_credential_name  = "radix-platform-env-${module.config.environment}"
   }
+  grafana = {
+    environment                  = module.config.environment
+    server_name                  = "s940-radix-grafana-${module.config.environment}-prod"
+    private_networking_enabled   = true
+    backup_retention_days        = 14
+    geo_redundant_backup_enabled = true
+    sku_name                     = "B_Standard_B2ms"
+    storage_size_gb              = 20
+    sql_admin_display_name       = data.azuread_group.sql_admin.display_name
+    database_name                = "grafana"
+  }
   enable_resource_locks              = true
   vnet_resource_group                = module.config.vnet_resource_group
   common_resource_group              = module.config.common_resource_group
@@ -34,6 +45,19 @@ module "base" {
   terraform_state_storage_account_id = data.azurerm_storage_account.terraform_state.id
   virtual_network_private_dns_zone   = module.azurerm_virtual_network.data.private_dns_zone
   virtual_network_subnet_id          = module.azurerm_virtual_network.azurerm_subnet_id
+}
+
+output "mi-admin-client-id" {
+  value = module.base.grafana_mi_admin_client_id
+}
+output "mi-admin-name" {
+  value = module.base.grafana_mi_admin_name
+}
+output "mi-server-client-id" {
+  value = module.base.grafana_mi_server_client_id
+}
+output "mi-server-name" {
+  value = module.base.grafana_mi_server_name
 }
 
 output "radix_id_gitrunner_locker_client_id" {

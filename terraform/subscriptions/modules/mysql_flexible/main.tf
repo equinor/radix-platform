@@ -12,7 +12,7 @@ resource "random_password" "grafana_mysql_admin" {
 
 resource "azurerm_mysql_flexible_server" "this" {
   administrator_login          = var.administrator_login
-  administrator_password       = random_password.grafana_mysql_admin.result # just a dummy password, not used when AD auth is setup
+  administrator_password       = random_password.grafana_mysql_admin.result
   location                     = var.location
   name                         = var.server_name
   resource_group_name          = var.resource_group_name
@@ -21,7 +21,7 @@ resource "azurerm_mysql_flexible_server" "this" {
   geo_redundant_backup_enabled = var.geo_redundant_backup_enabled
   sku_name                     = var.sku_name
   version                      = var.mysql_version
-  public_network_access        = "Disabled"
+  public_network_access        = var.public_network_access
 
 
   tags = {
@@ -39,6 +39,7 @@ resource "azurerm_mysql_flexible_server" "this" {
     auto_grow_enabled  = true
     io_scaling_enabled = false
     iops               = 360
+    size_gb            = var.storage_size_gb
   }
 }
 
@@ -60,8 +61,18 @@ resource "azurerm_mysql_flexible_server_active_directory_administrator" "this" {
 }
 
 resource "azurerm_mysql_flexible_server_configuration" "disable_autopk" {
+  count               = var.generate_invisible_primary == null ? 0 : 1
   name                = "sql_generate_invisible_primary_key"
   resource_group_name = var.resource_group_name
   server_name         = var.server_name
   value               = var.generate_invisible_primary
+}
+
+resource "azurerm_mysql_flexible_server_configuration" "aad_auth_only" {
+  name                = "aad_auth_only"
+  resource_group_name = azurerm_mysql_flexible_server.this.resource_group_name
+  server_name         = azurerm_mysql_flexible_server.this.name
+  value               = "ON"
+
+  depends_on = [azurerm_mysql_flexible_server_active_directory_administrator.this]
 }
