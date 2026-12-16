@@ -251,8 +251,8 @@ resource "azurerm_container_registry_credential_set" "cache" {
     type = "SystemAssigned"
   }
   authentication_credentials {
-    username_secret_id = "https://${var.keyvault_name}.vault.azure.net/secrets/radix-acr-docker-user"
-    password_secret_id = "https://${var.keyvault_name}.vault.azure.net/secrets/radix-acr-docker-token"
+    username_secret_id = "https://${var.keyvault_name}.vault.azure.net/secrets/docker-io-auth-username"
+    password_secret_id = "https://${var.keyvault_name}.vault.azure.net/secrets/docker-io-auth-access-token"
   }
 }
 
