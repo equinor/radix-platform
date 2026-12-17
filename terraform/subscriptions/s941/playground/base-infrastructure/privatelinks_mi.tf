@@ -19,6 +19,10 @@ module "radix_id_privatelinks" {
       role     = "Radix Privatelink rbac-${module.config.subscription_shortname}"
       scope_id = module.resourcegroup_vnet.data.id
     }
+    ampls_monitoring_contributor = {
+      role     = "Monitoring Contributor"
+      scope_id = module.base.ampls_id
+    }
   }
   federated_credentials = {
     radix-id-gitrunner = {
