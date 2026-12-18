@@ -45,7 +45,7 @@ jobs:
         id: update_firewall
         uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
         with:
-          terraform_version: 'latest'
+          terraform_version: '1.17.3'
 
       - name: lock-resources
         run: RESOURCE_MODE="lock-resources" RADIX_ZONE=${{matrix.target.zoneFile}} SLACK_WEBHOOK_URL=${{ secrets.SLACK_WEBHOOK }} .github/workflows/scripts/check_resource_lock.sh
@@ -81,7 +81,7 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
         with:
-          terraform_version: 'latest'
+          terraform_version: '1.17.3'
 
       - name: lock-resources
         run: RESOURCE_MODE="disable-keyvault-public-access" RADIX_ZONE=${{ matrix.target.zoneFile }} SLACK_WEBHOOK_URL=${{ secrets.SLACK_WEBHOOK }} .github/workflows/scripts/check_resource_lock.sh
