@@ -8,6 +8,10 @@ terraform {
       source  = "hashicorp/azuread"
       version = "< 3.0.0"
     }
+    github = {
+      source  = "integrations/github"
+      version = "~> 6.0"
+    }
   }
 
   backend "azurerm" {
@@ -25,6 +29,10 @@ provider "azurerm" {
   subscription_id     = "ded7ca41-37c8-4085-862f-b11d21ab341a"
   storage_use_azuread = true # This enables RBAC instead of access keys
   features {}
+}
+
+provider "github" {
+  owner = "equinor"
 }
 
 

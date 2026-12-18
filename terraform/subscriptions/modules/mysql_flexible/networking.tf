@@ -35,7 +35,7 @@ resource "azurerm_private_dns_a_record" "dns_record" {
   zone_name           = "privatelink.mysql.database.azure.com"
   resource_group_name = var.vnet_resource_group
   ttl                 = 300
-  records             = azurerm_private_endpoint.endpoint[0].custom_dns_configs[0].ip_addresses
+  records             = [azurerm_private_endpoint.endpoint[0].private_service_connection[0].private_ip_address]
   tags = {
     IaC = "terraform"
   }

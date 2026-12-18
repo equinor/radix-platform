@@ -18,6 +18,13 @@ resource "azurerm_key_vault" "config" {
   sku_name = "standard"
 }
 
+resource "azurerm_network_security_perimeter_association" "config_key_vault" {
+  name                                  = "network-perimeter-${module.config.environment}"
+  access_mode                           = "Enforced"
+  network_security_perimeter_profile_id = module.network_security_perimeter.profile_id
+  resource_id                           = azurerm_key_vault.config.id
+}
+
 module "keyvault" {
   source                     = "../../../modules/key-vault"
   location                   = module.config.location
@@ -28,6 +35,9 @@ module "keyvault" {
   config_key_vault_id        = azurerm_key_vault.config.id
   config_key_vault_name      = azurerm_key_vault.config.name
   log_analytics_workspace_id = module.loganalytics.workspace_id
+
+  network_security_perimeter_enabled    = true
+  network_security_perimeter_profile_id = module.network_security_perimeter.profile_id
 }
 
 output "keyvault_name" {

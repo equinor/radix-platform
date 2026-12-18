@@ -20,7 +20,6 @@ module "grafana" {
   location                     = var.location
   administrator_login          = var.grafana.administrator_login
   mysql_version                = var.grafana.mysql_version
-  public_network_access        = var.grafana.public_network_access
   private_networking_enabled   = var.grafana.private_networking_enabled
   generate_invisible_primary   = var.grafana.generate_invisible_primary
   backup_retention_days        = var.grafana.backup_retention_days

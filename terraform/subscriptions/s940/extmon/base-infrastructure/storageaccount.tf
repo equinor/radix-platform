@@ -7,13 +7,6 @@ data "azurerm_data_protection_backup_vault" "this" {
   resource_group_name = "common"
 }
 
-module "network_security_perimeter" {
-  source                          = "../../../modules/network_security_perimeter"
-  network_security_perimeter_name = "network-perimeter-${module.config.environment}"
-  resource_group_name             = module.resourcegroup_common.data.name
-  location                        = module.config.location
-}
-
 module "storageaccount" {
   source                                = "../../../modules/storageaccount"
   for_each                              = var.storageaccounts
