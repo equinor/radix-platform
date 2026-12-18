@@ -21,7 +21,7 @@ resource "azurerm_mysql_flexible_server" "this" {
   geo_redundant_backup_enabled = var.geo_redundant_backup_enabled
   sku_name                     = var.sku_name
   version                      = var.mysql_version
-  public_network_access        = var.public_network_access
+  public_network_access        = "Disabled"
 
 
   tags = {

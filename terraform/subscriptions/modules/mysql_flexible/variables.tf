@@ -45,12 +45,6 @@ variable "mysql_version" {
   type = number
 }
 
-variable "public_network_access" {
-  description = "Public network access mode, or null to leave it unmanaged."
-  type        = string
-  default     = "Disabled"
-}
-
 variable "identity_ids" {
   type = string
 }

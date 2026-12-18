@@ -144,7 +144,6 @@ variable "grafana" {
     server_name                  = string
     administrator_login          = optional(string)
     mysql_version                = optional(number)
-    public_network_access        = optional(string)
     private_networking_enabled   = optional(bool, false)
     generate_invisible_primary   = optional(string)
     backup_retention_days        = number

@@ -30,7 +30,6 @@ module "base" {
     server_name                  = "radix-grafana-${module.config.environment}"
     administrator_login          = "radixadmin"
     mysql_version                = 8.4
-    public_network_access        = "Disabled"
     private_networking_enabled   = true
     generate_invisible_primary   = "Off"
     backup_retention_days        = 14
