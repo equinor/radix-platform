@@ -1,0 +1,64 @@
+name: Install Terraform
+description: >
+  Installs a pinned Terraform CLI and verifies the downloaded zip against a SHA256 committed in this repo.
+  The checksums must come from a source independent of releases.hashicorp.com (see equinor/radix-private#837).
+  Set verify-checksum to 'false' to fall back to hashicorp/setup-terraform with the given version (e.g. 'latest').
+
+inputs:
+  version:
+    description: Terraform version to install.
+    default: '1.17.3'
+  verify-checksum:
+    description: Verify the downloaded zip against the committed SHA256. 'false' falls back to hashicorp/setup-terraform.
+    default: 'true'
+  sha256-linux-amd64:
+    description: Expected SHA256 of terraform_<version>_linux_amd64.zip.
+    default: 'c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510'
+  sha256-linux-arm64:
+    description: Expected SHA256 of terraform_<version>_linux_arm64.zip.
+    default: 'f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db'
+
+runs:
+  using: composite
+  steps:
+    - name: Install Terraform and verify checksum
+      if: ${{ inputs.verify-checksum == 'true' }}
+      shell: bash
+      env:
+        TF_VERSION: ${{ inputs.version }}
+        SHA256_AMD64: ${{ inputs.sha256-linux-amd64 }}
+        SHA256_ARM64: ${{ inputs.sha256-linux-arm64 }}
+      run: |
+        set -euo pipefail
+        case "$(uname -m)" in
+          x86_64)        arch=amd64; expected="$SHA256_AMD64" ;;
+          aarch64|arm64) arch=arm64; expected="$SHA256_ARM64" ;;
+          *) echo "::error::Unsupported architecture $(uname -m)"; exit 1 ;;
+        esac
+
+        zip="terraform_${TF_VERSION}_linux_${arch}.zip"
+        tmp="$(mktemp -d)"
+        curl -fsSL -o "$tmp/$zip" "https://releases.hashicorp.com/terraform/${TF_VERSION}/${zip}"
+
+        actual="$(sha256sum "$tmp/$zip" | cut -d' ' -f1)"
+        if [ "$actual" != "$expected" ]; then
+          echo "::error::Checksum mismatch for $zip: expected $expected, got $actual"
+          exit 1
+        fi
+
+        bin_dir="$RUNNER_TEMP/terraform-${TF_VERSION}"
+        mkdir -p "$bin_dir"
+        if command -v unzip >/dev/null; then
+          unzip -q -o "$tmp/$zip" terraform -d "$bin_dir"
+        else
+          python3 -m zipfile -e "$tmp/$zip" "$bin_dir"
+        fi
+        chmod +x "$bin_dir/terraform"
+        echo "$bin_dir" >> "$GITHUB_PATH"
+        "$bin_dir/terraform" version
+
+    - name: Setup Terraform (unverified fallback)
+      if: ${{ inputs.verify-checksum != 'true' }}
+      uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
+      with:
+        terraform_version: ${{ inputs.version }}

@@ -41,9 +41,7 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
-        with:
-          terraform_version: '1.17.3'
+        uses: ./.github/actions/install-terraform
 
       - name: Check Terraform in ${{ matrix.target.name}}
         working-directory: terraform/subscriptions/scripts
