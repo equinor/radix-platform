@@ -60,14 +60,13 @@ variable "subscription_contributor" {
   type = string
 }
 
-variable "config_key_vault_id" {
-  description = "ID of the bootstrap Key Vault."
-  type        = string
-}
-
-variable "config_key_vault_name" {
-  description = "Name of the bootstrap Key Vault."
-  type        = string
+variable "config_key_vault" {
+  description = "Config (bootstrap) Key Vault created by this module. It must contain the slack-webhook secret."
+  type = object({
+    name                                        = string
+    resource_group_name                         = string
+    network_security_perimeter_association_name = string
+  })
 }
 
 variable "log_analytics_workspace_id" {

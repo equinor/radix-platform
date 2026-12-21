@@ -20,12 +20,12 @@ output "keyvault_name" {
 
 output "keyvault_config_name" {
   description = "Name of the zone's bootstrap Key Vault."
-  value       = azurerm_key_vault.config.name
+  value       = module.keyvault.config_keyvault_name
 }
 
 output "keyvault_config_id" {
   description = "ID of the zone's bootstrap Key Vault."
-  value       = azurerm_key_vault.config.id
+  value       = module.keyvault.config_keyvault_id
 }
 
 output "network_security_perimeter_profile_id" {
