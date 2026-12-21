@@ -1,0 +1,17 @@
+name: Test install-terraform
+on:
+  push:
+    branches: [837-test-install-terraform]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: radix-runner
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Tool check
+        run: |
+          uname -m
+          for c in curl sha256sum unzip python3; do command -v $c || echo "MISSING $c"; done
+      - uses: ./.github/actions/install-terraform
+      - run: terraform version
