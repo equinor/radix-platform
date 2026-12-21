@@ -16,6 +16,7 @@ module "keyvault" {
     network_security_perimeter_association_name = var.network_security_perimeter.name
   }
   log_analytics_workspace_id = var.log_analytics_workspace_id
+  resource_lock_enabled      = var.enable_resource_locks
 
   network_security_perimeter_enabled    = true
   network_security_perimeter_profile_id = module.network_security_perimeter.profile_id

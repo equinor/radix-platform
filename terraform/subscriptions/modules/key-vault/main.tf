@@ -60,14 +60,7 @@ resource "azurerm_key_vault" "this" {
   sku_name = "standard"
 }
 
-resource "azurerm_network_security_perimeter_association" "this" {
-  count = var.network_security_perimeter_enabled ? 1 : 0
 
-  name                                  = azurerm_key_vault.this.name
-  access_mode                           = "Enforced"
-  network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
-  resource_id                           = azurerm_key_vault.this.id
-}
 
 # The config (bootstrap) keyvault.
 resource "azurerm_key_vault" "config" {
@@ -97,6 +90,15 @@ resource "azurerm_network_security_perimeter_association" "config" {
   access_mode                           = "Enforced"
   network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
   resource_id                           = azurerm_key_vault.config.id
+}
+
+resource "azurerm_management_lock" "this" {
+  count = var.resource_lock_enabled ? 1 : 0
+
+  name       = "${var.vault_name}-CanNotDelete-Lock"
+  scope      = azurerm_key_vault.this.id
+  lock_level = "CanNotDelete"
+  notes      = "IaC : Terraform"
 }
 
 resource "azurerm_role_assignment" "this" {

@@ -18,7 +18,7 @@ the environment root.
 | Resource | Module | Association |
 | --- | --- | --- |
 | Config Key Vault (`radix-config-<env>`) | `key-vault` | when `network_security_perimeter_enabled` is true, named `network-perimeter-<env>` |
-| Main Key Vault (`radix-keyv-<env>`) | `key-vault` | when `network_security_perimeter_enabled` is true |
+| Main Key Vault (`radix-keyv-<env>`) | `key-vault` | none; reached through its private endpoint |
 | Log Analytics workspaces | `log-analytics` | only when `ampls_enabled` is true |
 | Data collection endpoint | `data-collection-endpoint` | when `network_security_perimeter_enabled` is true |
 | Storage accounts (`radixlog<env>`, `radixvelero<env>`) | `storageaccount` | always |
