@@ -121,6 +121,7 @@ variable "lifecycle_policy_rules" {
     name                                                    = optional(string, "Lifecycle Storageaccount")
     enabled                                                 = optional(bool, true)
     blob_types                                              = optional(list(string), ["blockBlob", "appendBlob"])
+    prefix_match                                            = optional(list(string))
     delete_after_days_since_creation                        = optional(number)
     delete_after_days_since_modification_greater_than       = optional(number)
     tier_to_cool_after_days_since_modification_greater_than = optional(number)

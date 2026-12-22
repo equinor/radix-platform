@@ -15,6 +15,7 @@ variable "storageaccounts" {
       name                                                    = optional(string, "Lifecycle Storageaccount")
       enabled                                                 = optional(bool, true)
       blob_types                                              = optional(list(string), ["blockBlob", "appendBlob"])
+      prefix_match                                            = optional(list(string))
       delete_after_days_since_creation                        = optional(number)
       delete_after_days_since_modification_greater_than       = optional(number)
       tier_to_cool_after_days_since_modification_greater_than = optional(number)
@@ -24,6 +25,9 @@ variable "storageaccounts" {
     log = {
       name = "log"
       lifecycle_policy_rules = [{
+        # Only diagnostic logs; SQL audit logs in sqldbauditlogs are kept by the SQL auditing retention.
+        # Why it's needed: the cleanup rule there deletes blobs 7 days after their last change. With no filter it also deleted the SQL audit logs after 7 days, even with SQL auditing set to keep them for 90.
+        prefix_match                                      = ["insights-logs"]
         delete_after_days_since_modification_greater_than = 7
       }]
     },
