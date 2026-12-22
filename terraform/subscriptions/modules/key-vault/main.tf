@@ -27,7 +27,7 @@ data "azurerm_role_definition" "this" {
 
 data "azurerm_key_vault_secret" "slack_webhook" {
   name         = "slack-webhook"
-  key_vault_id = var.config_key_vault_id
+  key_vault_id = azurerm_key_vault.config.id
 }
 
 data "azurerm_subnet" "subnet" {
@@ -60,13 +60,45 @@ resource "azurerm_key_vault" "this" {
   sku_name = "standard"
 }
 
-resource "azurerm_network_security_perimeter_association" "this" {
+
+
+# The config (bootstrap) keyvault.
+resource "azurerm_key_vault" "config" {
+  name                          = var.config_key_vault.name
+  location                      = var.location
+  resource_group_name           = var.config_key_vault.resource_group_name
+  tenant_id                     = data.azurerm_client_config.current.tenant_id
+  public_network_access_enabled = false
+  rbac_authorization_enabled    = true
+  soft_delete_retention_days    = 30
+  purge_protection_enabled      = true
+  tags = {
+    IaC = "terraform"
+  }
+  network_acls {
+    bypass         = "AzureServices"
+    default_action = "Deny"
+    ip_rules       = []
+  }
+  sku_name = "standard"
+}
+
+resource "azurerm_network_security_perimeter_association" "config" {
   count = var.network_security_perimeter_enabled ? 1 : 0
 
-  name                                  = azurerm_key_vault.this.name
+  name                                  = var.config_key_vault.network_security_perimeter_association_name
   access_mode                           = "Enforced"
   network_security_perimeter_profile_id = var.network_security_perimeter_profile_id
-  resource_id                           = azurerm_key_vault.this.id
+  resource_id                           = azurerm_key_vault.config.id
+}
+
+resource "azurerm_management_lock" "this" {
+  count = var.resource_lock_enabled ? 1 : 0
+
+  name       = "${var.vault_name}-CanNotDelete-Lock"
+  scope      = azurerm_key_vault.this.id
+  lock_level = "CanNotDelete"
+  notes      = "IaC : Terraform"
 }
 
 resource "azurerm_role_assignment" "this" {
@@ -107,6 +139,33 @@ resource "azurerm_private_dns_a_record" "this" {
   resource_group_name = var.vnet_resource_group
   ttl                 = 60
   records             = [azurerm_private_endpoint.this.private_service_connection.0.private_ip_address]
+}
+
+# Not critical for access to the config keyvault; it exists to satisfy the Azure Policy
+# "Azure Key Vaults should use private link".
+resource "azurerm_private_endpoint" "config" {
+  name                = "pe-${var.config_key_vault.name}"
+  location            = var.location
+  resource_group_name = var.vnet_resource_group
+  subnet_id           = data.azurerm_subnet.subnet.id
+
+  private_service_connection {
+    name                           = "Private_Service_Connection"
+    private_connection_resource_id = azurerm_key_vault.config.id
+    is_manual_connection           = false
+    subresource_names              = ["vault"]
+  }
+  tags = {
+    IaC = "terraform"
+  }
+}
+
+resource "azurerm_private_dns_a_record" "config" {
+  name                = azurerm_key_vault.config.name
+  zone_name           = "privatelink.vaultcore.azure.net"
+  resource_group_name = var.vnet_resource_group
+  ttl                 = 60
+  records             = [azurerm_private_endpoint.config.private_service_connection[0].private_ip_address]
 }
 
 output "azurerm_key_vault_id" {

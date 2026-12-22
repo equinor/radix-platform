@@ -60,14 +60,13 @@ variable "subscription_contributor" {
   type = string
 }
 
-variable "config_key_vault_id" {
-  description = "ID of the bootstrap Key Vault."
-  type        = string
-}
-
-variable "config_key_vault_name" {
-  description = "Name of the bootstrap Key Vault."
-  type        = string
+variable "config_key_vault" {
+  description = "Config (bootstrap) Key Vault created by this module. It must contain the slack-webhook secret."
+  type = object({
+    name                                        = string
+    resource_group_name                         = string
+    network_security_perimeter_association_name = string
+  })
 }
 
 variable "log_analytics_workspace_id" {
@@ -76,7 +75,7 @@ variable "log_analytics_workspace_id" {
 }
 
 variable "network_security_perimeter_enabled" {
-  description = "Associate the vault with the network security perimeter. Must be a plan-time constant, since it drives the association count."
+  description = "Associate the config vault with the network security perimeter. Must be a plan-time constant, since it drives the association count."
   type        = bool
   default     = false
   nullable    = false
@@ -86,4 +85,11 @@ variable "network_security_perimeter_profile_id" {
   description = "Shared perimeter profile ID. Required when network_security_perimeter_enabled is true; may be unknown at plan time."
   type        = string
   default     = null
+}
+
+variable "resource_lock_enabled" {
+  description = "Add a CanNotDelete lock to the main vault (not the config vault)."
+  type        = bool
+  default     = false
+  nullable    = false
 }

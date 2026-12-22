@@ -10,5 +10,10 @@ output "vault_name" {
 
 output "config_keyvault_name" {
   description = "The name of the config Key Vault used for bootstrap operations."
-  value       = var.config_key_vault_name
+  value       = azurerm_key_vault.config.name
+}
+
+output "config_keyvault_id" {
+  description = "The ID of the config Key Vault used for bootstrap operations."
+  value       = azurerm_key_vault.config.id
 }
