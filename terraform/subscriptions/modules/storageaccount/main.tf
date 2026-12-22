@@ -201,7 +201,8 @@ resource "azurerm_storage_management_policy" "this" {
       name    = rule.value.name
       enabled = rule.value.enabled
       filters {
-        blob_types = rule.value.blob_types
+        blob_types   = rule.value.blob_types
+        prefix_match = rule.value.prefix_match
       }
       actions {
         dynamic "version" {

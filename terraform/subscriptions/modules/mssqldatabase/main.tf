@@ -76,7 +76,7 @@ data "azurerm_storage_account" "this" {
 resource "azurerm_mssql_server_extended_auditing_policy" "this" {
   server_id                       = azurerm_mssql_server.sqlserver.id
   storage_endpoint                = data.azurerm_storage_account.this.primary_blob_endpoint
-  retention_in_days               = 7
+  retention_in_days               = var.audit_retention_in_days
   log_monitoring_enabled          = false
   storage_account_subscription_id = var.subscription
 

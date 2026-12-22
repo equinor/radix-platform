@@ -105,3 +105,14 @@ variable "admin_federated_credentials" {
 variable "audit_storageaccount_name" {
   type = string
 }
+
+variable "audit_retention_in_days" {
+  description = "Days to keep SQL server audit logs. Azure Policy requires at least 90 days, or 0 for unlimited."
+  type        = number
+  default     = 90
+
+  validation {
+    condition     = var.audit_retention_in_days == 0 || var.audit_retention_in_days >= 90
+    error_message = "audit_retention_in_days must be 0 (unlimited) or at least 90."
+  }
+}
