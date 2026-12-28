@@ -61,7 +61,11 @@ jobs:
         id: update_firewall
         uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
         with:
-          terraform_version: 'latest'
+          terraform_version: '1.17.3'
+
+      - name: Verify Terraform checksum
+        if: steps.changes.outputs.changed == 'true'
+        run: echo "1adb12a74e822f9e41db5716c1b07e361bd488aaf984d5bb6b315ec07b2b7525  $(command -v terraform-bin)" | sha256sum --check --strict
 
       - name: Terraform Init & Plan
         if: steps.changes.outputs.changed == 'true'
