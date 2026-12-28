@@ -1,0 +1,29 @@
+name: Test terraform checksum
+on:
+  push:
+    branches: [837-test-install-terraform]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: radix-runner
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Tool check
+        run: |
+          uname -m
+          for c in sha256sum; do command -v $c || echo "MISSING $c"; done
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
+        with:
+          terraform_version: '1.17.3'
+      - name: Verify Terraform checksum
+        run: echo "1adb12a74e822f9e41db5716c1b07e361bd488aaf984d5bb6b315ec07b2b7525  $(command -v terraform-bin)" | sha256sum --check --strict
+      - name: Terraform version
+        run: terraform version
+      - name: Wrong checksum must fail
+        run: |
+          if echo "0000000000000000000000000000000000000000000000000000000000000000  $(command -v terraform-bin)" | sha256sum --check --strict; then
+            echo "::error::Wrong checksum was accepted"; exit 1
+          fi
+          echo "Wrong checksum correctly rejected"
