@@ -79,10 +79,16 @@ variable "nodepools" {
     os_disk_type    = optional(string, "Managed")
     os_disk_size_gb = optional(number) # null keeps the Azure default/current size
     nodepool_os_sku = optional(string, "Ubuntu")
-    max_surge       = optional(string, "33%")
+    max_surge       = optional(string) # Set exactly one of max_surge / max_unavailable
+    max_unavailable = optional(string)
     # Required to change os_disk_size_gb etc. without destroying the pool; max 12 lowercase alphanumeric chars
     temporary_name_for_rotation = optional(string)
   }))
+
+  validation {
+    condition     = alltrue([for k, v in var.nodepools : (v.max_surge == null) != (v.max_unavailable == null)])
+    error_message = "Each nodepool must set exactly one of max_surge or max_unavailable."
+  }
 }
 
 variable "storageaccount_id" {

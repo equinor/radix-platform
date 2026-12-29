@@ -194,6 +194,7 @@ resource "azurerm_kubernetes_cluster_node_pool" "this" {
   depends_on                  = [azurerm_kubernetes_cluster.this]
   upgrade_settings {
     max_surge                     = each.value.max_surge
+    max_unavailable               = each.value.max_unavailable
     drain_timeout_in_minutes      = 1440
     node_soak_duration_in_minutes = 10
   }
