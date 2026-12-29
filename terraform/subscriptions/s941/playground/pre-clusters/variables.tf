@@ -27,7 +27,8 @@ variable "nodepools" {
     node_taints     = optional(list(string), [])
     os_disk_type    = optional(string, "Managed")
     nodepool_os_sku = optional(string, "AzureLinux")
-    max_surge       = optional(string, "33%")
+    max_surge       = optional(string) # Set exactly one of max_surge / max_unavailable
+    max_unavailable = optional(string)
   }))
   default = {
     memory2v1 = {
@@ -35,6 +36,7 @@ variable "nodepools" {
       min_count  = 0
       max_count  = 1
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra memory-optimized VMs (scarce quota/capacity)
       node_labels = {
         "radix-nodetype" = "memory-optimized-2-v1"
       }
@@ -45,6 +47,7 @@ variable "nodepools" {
       min_count  = 0
       max_count  = 1
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra GPU VMs (scarce quota/capacity)
       node_labels = {
         "radix-nodetype" = "gpu-nvidia-1-v1"
       }
@@ -56,6 +59,7 @@ variable "nodepools" {
       min_count  = 0
       max_count  = 1
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra GPU VMs (scarce quota/capacity)
       node_labels = {
         "gpu"                  = "nvidia-v100"
         "gpu-count"            = "1"
@@ -74,11 +78,13 @@ variable "nodepools" {
         "nodepooltasks" = "jobs"
       }
       node_taints = ["nodepooltasks=jobs:NoSchedule"]
+      max_surge   = "33%" # Small pool (max 4); AKS recommended default, 1-2 nodes per batch
     }
     armuserpool = {
       vm_size   = "Standard_B8ps_v2"
       min_count = 1
       max_count = 4
+      max_surge = "33%" # Small pool (max 4); AKS recommended default, 1-2 nodes per batch
     }
     x86pipepool = {
       vm_size   = "Standard_B8as_v2"
@@ -88,12 +94,13 @@ variable "nodepools" {
         "nodepooltasks" = "jobs"
       }
       node_taints = ["nodepooltasks=jobs:NoSchedule"]
+      max_surge   = "33%" # Small pool (max 4); AKS recommended default, 1-2 nodes per batch
     }
     x86userpool = {
       vm_size   = "Standard_B8as_v2"
       min_count = 1
       max_count = 16
-      max_surge = "5"
+      max_surge = "33%" # Medium pool (max 16); AKS recommended default, ~3 batches per upgrade
     }
   }
 }

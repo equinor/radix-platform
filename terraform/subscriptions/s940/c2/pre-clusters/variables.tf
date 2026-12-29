@@ -47,7 +47,8 @@ variable "nodepools" {
     os_disk_type                = optional(string, "Managed")
     os_disk_size_gb             = optional(number)
     nodepool_os_sku             = optional(string, "Ubuntu")
-    max_surge                   = optional(string, "33%")
+    max_surge                   = optional(string) # Set exactly one of max_surge / max_unavailable
+    max_unavailable             = optional(string)
     temporary_name_for_rotation = optional(string)
   }))
   default = {
@@ -56,6 +57,7 @@ variable "nodepools" {
       min_count  = 0
       max_count  = 2
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra memory-optimized VMs (scarce quota/capacity)
       node_labels = {
         "radix-nodetype" = "memory-optimized-2-v1"
       }
@@ -66,6 +68,7 @@ variable "nodepools" {
       min_count  = 0
       max_count  = 1
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra GPU VMs (scarce quota/capacity)
       node_labels = {
         "radix-nodetype" = "gpu-nvidia-1-v1"
       }
@@ -77,6 +80,7 @@ variable "nodepools" {
       min_count  = 0
       max_count  = 1
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra GPU VMs (scarce quota/capacity)
       node_labels = {
         "gpu"                  = "nvidia-v100"
         "gpu-count"            = "1"
@@ -97,12 +101,13 @@ variable "nodepools" {
       node_taints                 = ["nodepooltasks=jobs:NoSchedule"]
       os_disk_size_gb             = 2000
       temporary_name_for_rotation = "armpipetmp"
+      max_surge                   = "33%" # Small pool (max 1); AKS recommended default, rounds up to 1 node per batch
     }
     armuserpool = {
       vm_size   = "Standard_E16ps_v5"
       min_count = 1
       max_count = 4
-
+      max_surge = "33%" # Small pool (max 4); AKS recommended default, 1-2 nodes per batch
     }
     x86pipepool2 = {
       vm_size   = "Standard_E16as_v7"
@@ -114,12 +119,13 @@ variable "nodepools" {
       node_taints                 = ["nodepooltasks=jobs:NoSchedule"]
       os_disk_size_gb             = 2000
       temporary_name_for_rotation = "x86pipe2tmp"
+      max_surge                   = "33%" # Small pool (max 1); AKS recommended default, rounds up to 1 node per batch
     }
     x86userpool2 = {
       vm_size   = "Standard_E16as_v7"
       min_count = 1
       max_count = 4
-      max_surge = "5"
+      max_surge = "1" # Small pool (max 4); one node at a time is fast enough and needs minimal extra capacity
     }
   }
 }
@@ -135,7 +141,8 @@ variable "nodepools_v1" {
     os_disk_type                = optional(string, "Managed")
     os_disk_size_gb             = optional(number)
     nodepool_os_sku             = optional(string, "AzureLinux")
-    max_surge                   = optional(string, "33%")
+    max_surge                   = optional(string) # Set exactly one of max_surge / max_unavailable
+    max_unavailable             = optional(string)
     temporary_name_for_rotation = optional(string)
   }))
   default = {
@@ -144,6 +151,7 @@ variable "nodepools_v1" {
       min_count  = 0
       max_count  = 2
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra memory-optimized VMs (scarce quota/capacity)
       node_labels = {
         "radix-nodetype" = "memory-optimized-2-v1"
       }
@@ -154,6 +162,7 @@ variable "nodepools_v1" {
       min_count  = 0
       max_count  = 1
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra GPU VMs (scarce quota/capacity)
       node_labels = {
         "radix-nodetype" = "gpu-nvidia-1-v1"
       }
@@ -165,6 +174,7 @@ variable "nodepools_v1" {
       min_count  = 0
       max_count  = 1
       node_count = 0
+      max_surge  = "1" # One node at a time; limits extra GPU VMs (scarce quota/capacity)
       node_labels = {
         "gpu"                  = "nvidia-v100"
         "gpu-count"            = "1"
@@ -185,12 +195,13 @@ variable "nodepools_v1" {
       node_taints                 = ["nodepooltasks=jobs:NoSchedule"]
       os_disk_size_gb             = 2000
       temporary_name_for_rotation = "armpipetmp"
+      max_surge                   = "33%" # Medium pool (max 8); AKS recommended default, ~3 batches per upgrade
     }
     armuserpool = {
       vm_size   = "Standard_E16ps_v6"
       min_count = 1
       max_count = 16
-
+      max_surge = "33%" # Medium pool (max 16); AKS recommended default, ~3 batches per upgrade
     }
     x86pipepool = {
       vm_size   = "Standard_E16as_v7"
@@ -202,13 +213,13 @@ variable "nodepools_v1" {
       node_taints                 = ["nodepooltasks=jobs:NoSchedule"]
       os_disk_size_gb             = 2000
       temporary_name_for_rotation = "x86pipetmp"
-
+      max_surge                   = "33%" # Large pool (max 32); percentage scales with node count (~11 nodes per batch) to keep upgrades short - verify vCPU quota/subnet IPs
     }
     x86userpool = {
       vm_size   = "Standard_E16as_v7"
       min_count = 2
       max_count = 16
-      max_surge = "5"
+      max_surge = "33%" # Medium pool (max 16); AKS recommended default, ~3 batches per upgrade
     }
     monitorpool = {
       vm_size   = "Standard_E20ps_v5"
@@ -218,7 +229,7 @@ variable "nodepools_v1" {
         "nodepooltasks" = "monitor"
       }
       node_taints = ["nodetasks=monitor:NoSchedule"]
-
+      max_surge   = "33%" # Small pool (max 2); AKS recommended default, rounds up to 1 node per batch
     }
   }
 }
