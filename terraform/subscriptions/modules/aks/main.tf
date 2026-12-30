@@ -62,8 +62,7 @@ resource "azurerm_kubernetes_cluster" "this" {
 
   lifecycle {
     ignore_changes = [
-      default_node_pool[0].upgrade_settings,
-      default_node_pool[0].temporary_name_for_rotation
+      default_node_pool[0].upgrade_settings
     ]
   }
 
@@ -87,6 +86,7 @@ resource "azurerm_kubernetes_cluster" "this" {
     min_count                    = var.systempool.min_nodes
     max_count                    = var.systempool.max_nodes
     os_sku                       = var.systempool.os_sku
+    temporary_name_for_rotation  = var.systempool.temporary_name_for_rotation
     host_encryption_enabled      = var.hostencryption
     node_labels = {
       "app"           = "system-apps"

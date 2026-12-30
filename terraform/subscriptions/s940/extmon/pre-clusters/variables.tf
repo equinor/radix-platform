@@ -8,7 +8,7 @@ variable "systempool" {
   })
 
   default = {
-    vm_size = "Standard_B8ms"
+    vm_size = "Standard_B8as_v2"
     tags = {
       "nodepool" = "systempool"
     }
