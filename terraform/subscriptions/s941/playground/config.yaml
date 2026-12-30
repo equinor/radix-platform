@@ -9,6 +9,13 @@ dnsZone:
 subscription_shortname: "s941"
 subscription_contributor: "AZAPPL S941 - Contributor"
 location: "northeurope"
+# Multiregion (hybrid, enabled defaults to false): create network-bound resources (hub VNet "vnet-hub-<multiregion_location>",
+# ingress/egress public IP prefixes) in multiregion_location. Shared resources stay in location.
+# Clusters opt in with "multiregion: true" and must use a networkset with public IPs from multiregion_location.
+# NOTE: private endpoints for shared resources in the multiregion hub are a requirement, not handled yet.
+multiregion:
+  enabled: true
+  multiregion_location: "swedencentral"
 developers: ["bed2b667-ceec-4377-83f7-46888ed23887"] # AZ PIM RADIX Cluster Admin - dev
 secondary_location: "westeurope"
 network:
