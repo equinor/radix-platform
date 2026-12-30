@@ -43,6 +43,8 @@ variable "systempool" {
     min_nodes = number
     max_nodes = number
     os_sku    = optional(string, "Ubuntu")
+    # Required to change vm_size (and other rotation-triggering properties) without recreating the cluster
+    temporary_name_for_rotation = optional(string, "syspooltmp")
   })
 }
 
