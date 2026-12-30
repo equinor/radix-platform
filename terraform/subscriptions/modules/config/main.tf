@@ -55,6 +55,9 @@ locals {
     "privatelink.ods.opinsights.azure.com"      = { resolution_policy = "NxDomainRedirect" }
     "privatelink.agentsvc.azure-automation.net" = { resolution_policy = "NxDomainRedirect" }
   }
+  multiregion          = try(local.config.multiregion.enabled, false)
+  multiregion_location = try(local.config.multiregion.multiregion_location, null)
+  multiregion_clusters = [for name, cluster in coalesce(try(local.config.clusters, null), {}) : name if try(cluster.multiregion, false)]
 }
 
 output "environment" {
@@ -137,6 +140,25 @@ output "cluster" {
 
 output "networksets" {
   value = lookup(local.config, "networksets", null)
+}
+
+output "multiregion" {
+  description = "Whether network-bound resources (hub VNet, public IP prefixes) and opted-in AKS clusters are created in multiregion_location in addition to location."
+  value       = local.multiregion
+
+  precondition {
+    condition     = !local.multiregion || (local.multiregion_location != null && local.multiregion_location != local.config.location)
+    error_message = "multiregion.enabled: true requires multiregion.multiregion_location to be set to a region different from location."
+  }
+  precondition {
+    condition     = local.multiregion || length(local.multiregion_clusters) == 0
+    error_message = "Clusters ${join(", ", local.multiregion_clusters)} set multiregion: true, but multiregion.enabled is not true in config.yaml."
+  }
+}
+
+output "multiregion_location" {
+  description = "Secondary region used when multiregion is enabled, otherwise null."
+  value       = local.multiregion ? local.multiregion_location : null
 }
 
 output "ar-radix-servicenow-proxy-client" {

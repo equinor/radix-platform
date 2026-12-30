@@ -1,7 +1,7 @@
 resource "azurerm_virtual_network" "vnet-hub" {
-  name                = "vnet-hub"
+  name                = var.vnet_name
   resource_group_name = "cluster-vnet-hub-${var.enviroment}"
-  address_space       = ["10.0.0.0/16"]
+  address_space       = var.address_space
   location            = var.location
   tags = {
     IaC = "terraform"
@@ -16,7 +16,7 @@ resource "azurerm_subnet" "this" {
   name                              = "private-links"
   resource_group_name               = var.vnet_resource_group
   virtual_network_name              = azurerm_virtual_network.vnet-hub.name
-  address_prefixes                  = ["10.0.0.0/18"]
+  address_prefixes                  = var.subnet_address_prefixes
   service_endpoints                 = ["Microsoft.Storage"] #"["Microsoft.Storage","Microsoft.ContainerRegistry","Microsoft.KeyVault","Microsoft.Sql","Microsoft.Storage"]
   private_endpoint_network_policies = "Disabled"
   depends_on                        = [azurerm_virtual_network.vnet-hub]

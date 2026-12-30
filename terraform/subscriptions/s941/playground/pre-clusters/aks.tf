@@ -29,6 +29,13 @@ data "azurerm_virtual_network" "hub" {
   resource_group_name = module.config.vnet_resource_group
 }
 
+# Created in base-infrastructure when multiregion is enabled
+data "azurerm_virtual_network" "hub_multiregion" {
+  count               = module.config.multiregion ? 1 : 0
+  name                = "vnet-hub-${module.config.multiregion_location}"
+  resource_group_name = module.config.vnet_resource_group
+}
+
 data "github_repository" "radix_private" {
   full_name = "equinor/radix-private"
 }
@@ -42,6 +49,14 @@ data "github_repository_file" "ip_addresses" {
 locals {
   ip_addresses         = yamldecode(data.github_repository_file.ip_addresses.content)
   authorized_ip_ranges = concat(local.ip_addresses["bouvet"], local.ip_addresses["equinor"])
+
+  # Clusters with "multiregion: true" are created in multiregion_location and peered to the multiregion hub.
+  # Their networkset must reference public IPs from the multiregion public IP prefixes (same region as the cluster).
+  # REQUIREMENT: private endpoints for shared resources must be reachable from the multiregion hub (see base-infrastructure/virtualnetwork.tf).
+  # REQUIREMENT: with AMPLS enabled, the data collection endpoint must be in the same region as the cluster.
+  cluster_multiregion = { for name, cluster in module.config.cluster : name => module.config.multiregion && lookup(cluster, "multiregion", false) }
+  cluster_location    = { for name, multiregion in local.cluster_multiregion : name => multiregion ? module.config.multiregion_location : module.config.location }
+  cluster_hub         = { for name, multiregion in local.cluster_multiregion : name => multiregion ? one(data.azurerm_virtual_network.hub_multiregion) : data.azurerm_virtual_network.hub }
 }
 
 module "aks" {
@@ -49,7 +64,7 @@ module "aks" {
   for_each                          = module.config.cluster
   cluster_name                      = each.key
   resource_group                    = lookup(module.config.cluster[each.key], "cluster_resource_group", module.config.cluster_resource_group)
-  location                          = module.config.location
+  location                          = local.cluster_location[each.key]
   dns_prefix                        = lookup(module.config.cluster[each.key], "dns_prefix", "${each.key}-${lookup(module.config.cluster[each.key], "cluster_resource_group", module.config.cluster_resource_group)}-${substr(module.config.subscription, 0, 6)}")
   outbound_ip_address_ids           = module.config.networksets[each.value.networkset].egress
   storageaccount_id                 = data.azurerm_storage_account.this.id
@@ -68,20 +83,20 @@ module "aks" {
   node_os_upgrade_channel           = lookup(module.config.cluster[each.key], "node_os_upgrade_channel", "NodeImage")
   developers                        = module.config.developers
   subscription                      = module.config.subscription
-  vnethub_id                        = data.azurerm_virtual_network.hub.id
+  vnethub_id                        = local.cluster_hub[each.key].id
   nsg_name                          = "nsg-${each.key}"
   vnet_name                         = "vnet-${each.key}"
   subnet_name                       = "subnet-${each.key}"
-  hub_virtual_network_name          = data.azurerm_virtual_network.hub.name
+  hub_virtual_network_name          = local.cluster_hub[each.key].name
   hub_to_cluster_peering_name       = "hub-to-vnet-${each.key}"
   cluster_to_hub_peering_name       = "vnet-${each.key}-to-hub"
   monitor_interval                  = "5m"
   private_dns_zones                 = module.config.private_dns_zones
-  cluster_vnet_resourcegroup        = data.azurerm_virtual_network.hub.resource_group_name
+  cluster_vnet_resourcegroup        = local.cluster_hub[each.key].resource_group_name
   cluster_to_hub_resource_group     = lookup(module.config.cluster[each.key], "cluster_resource_group", module.config.cluster_resource_group)
   network_lock_name                 = "vnet-${each.key}-CanNotDelete-Lock"
   private_dns_zone_link_name        = "${each.key}-link"
-  monitor_data_collection_rule_name = "MSCI-${module.config.location}-${each.key}"
+  monitor_data_collection_rule_name = "MSCI-${local.cluster_location[each.key]}-${each.key}"
   data_collection_endpoint_enabled  = module.config.ampls_enabled
   data_collection_endpoint_id       = one(data.azurerm_monitor_data_collection_endpoint.this[*].id)
   hostencryption                    = lookup(module.config.cluster[each.key], "hostencryption", false)
